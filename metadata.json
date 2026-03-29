@@ -1,0 +1,5 @@
+{
+  "name": "PatternTutor",
+  "description": "An adaptive tutoring system for teaching patterns in mathematics to Grade 6 students, featuring domain, pedagogical, and learner models.",
+  "requestFramePermissions": []
+}

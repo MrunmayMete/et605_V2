@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "LearnerState": {
+      "title": "Learner State",
+      "description": "Stores the current state and history of a learner's progress.",
+      "type": "object",
+      "properties": {
+        "learner_id": { "type": "string" },
+        "current_concept": { "type": "string" },
+        "concept_mastery": { "type": "object" },
+        "kc_mastery": { "type": "object" },
+        "performance": { "type": "object" },
+        "behavior": { "type": "object" },
+        "error_profile": { "type": "object" },
+        "interaction_history": { "type": "array" },
+        "has_taken_prior_test": { "type": "boolean" }
+      },
+      "required": ["learner_id", "current_concept", "concept_mastery", "kc_mastery", "performance", "behavior", "error_profile", "interaction_history", "has_taken_prior_test"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "LearnerState",
+      "description": "User profile and tutoring progress."
+    }
+  }
+}

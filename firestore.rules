@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: userId (from Firebase Auth)
+    // Fields:
+    //   - learner_id: string (required) - matches userId
+    //   - current_concept: string (required)
+    //   - concept_mastery: map (required)
+    //   - kc_mastery: map (required)
+    //   - performance: map (required)
+    //   - behavior: map (required)
+    //   - error_profile: map (required)
+    //   - interaction_history: list (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidLearnerState(data) {
+      return data.keys().hasAll(['learner_id', 'current_concept', 'concept_mastery', 'kc_mastery', 'performance', 'behavior', 'error_profile', 'interaction_history']) &&
+             data.learner_id is string &&
+             data.current_concept is string &&
+             data.concept_mastery is map &&
+             data.kc_mastery is map &&
+             data.performance is map &&
+             data.behavior is map &&
+             data.error_profile is map &&
+             data.interaction_history is list;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidLearnerState(request.resource.data) && request.resource.data.learner_id == request.auth.uid;
+      allow update: if isOwner(userId) && isValidLearnerState(request.resource.data) && request.resource.data.learner_id == resource.data.learner_id;
+      allow delete: if isOwner(userId);
+    }
+  }
+}
