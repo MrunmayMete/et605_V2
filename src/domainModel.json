@@ -8,11 +8,18 @@
           "concept_id": "counting_numbers",
           "concept_name": "The World of Counting, Odd, and Even",
           "learning_material": "Young Ramanujan was always fascinated by the numbers he saw around him in Kumbakonam. He noticed that everything could be counted: the steps to the temple (1, 2, 3...), the flowers in a garland, or the fruits in the market. These are 'Counting Numbers'. But he saw more! Some things came in pairs, like his two hands or the two wheels of a cart (2, 4, 6...)—these are 'Even Numbers'. Others, like the single sun in the sky or the three lines of a vibhuti (1, 3, 5...), always had one left over—these are 'Odd Numbers'.",
+          "image_url": "counting_odd_even.png",
           "rule": "Counting: n; Even: 2n; Odd: 2n-1",
           "examples": [
             "Counting: 1, 2, 3, 4, 5...",
             "Even: 2, 4, 6, 8, 10...",
             "Odd: 1, 3, 5, 7, 9..."
+          ],
+          "observation_options": [
+            "The numbers alternate between odd and even.",
+            "Each number is 1 more than the previous one.",
+            "Even numbers always end in 0, 2, 4, 6, or 8.",
+            "Odd numbers always end in 1, 3, 5, 7, or 9."
           ],
           "questions": [
             {
@@ -134,6 +141,166 @@
               ],
               "explanation": "Each number increases by 3.",
               "remedial": "Find differences between numbers."
+            },
+            {
+              "question_id": "PR3",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC1",
+              "question_text": "Ramanujan sees the sequence: 1, 2, 3, 4, 5... What are these numbers called?",
+              "options": ["Even numbers", "Odd numbers", "Counting numbers", "Square numbers"],
+              "correct_answer": "Counting numbers",
+              "hints": [
+                { "level": 1, "text": "These are the numbers we use to count things." },
+                { "level": 2, "text": "1, 2, 3..." },
+                { "level": 3, "text": "Natural or counting numbers." }
+              ],
+              "explanation": "Counting numbers start from 1 and increase by 1.",
+              "remedial": "Think about how you count objects."
+            },
+            {
+              "question_id": "PE2",
+              "type": "pattern_extension",
+              "difficulty": "easy",
+              "kc": "KC2",
+              "question_text": "What is the next number in this odd sequence: 1, 3, 5, 7, 9, ___",
+              "options": ["10", "11", "12", "13"],
+              "correct_answer": "11",
+              "hints": [
+                { "level": 1, "text": "Check the gap." },
+                { "level": 2, "text": "Adding 2." },
+                { "level": 3, "text": "9 + 2 = ?" }
+              ],
+              "explanation": "Odd numbers increase by 2.",
+              "remedial": "List odd numbers and find the next one."
+            },
+            {
+              "question_id": "PE3",
+              "type": "pattern_extension",
+              "difficulty": "easy",
+              "kc": "KC2",
+              "question_text": "What is the next number in this even sequence: 2, 4, 6, 8, 10, ___",
+              "options": ["11", "12", "13", "14"],
+              "correct_answer": "12",
+              "hints": [
+                { "level": 1, "text": "Check the gap." },
+                { "level": 2, "text": "Adding 2." },
+                { "level": 3, "text": "10 + 2 = ?" }
+              ],
+              "explanation": "Even numbers increase by 2.",
+              "remedial": "List even numbers and find the next one."
+            },
+            {
+              "question_id": "RI2",
+              "type": "rule_identification",
+              "difficulty": "medium",
+              "kc": "KC3",
+              "question_text": "Identify the rule for: 10, 20, 30, 40...",
+              "options": ["Add 5", "Add 10", "Multiply by 2", "Subtract 10"],
+              "correct_answer": "Add 10",
+              "hints": [
+                { "level": 1, "text": "Check the difference." },
+                { "level": 2, "text": "20 - 10 = ?" },
+                { "level": 3, "text": "Constant increase of 10." }
+              ],
+              "explanation": "Each term increases by 10.",
+              "remedial": "Subtract consecutive terms."
+            },
+            {
+              "question_id": "RI3",
+              "type": "rule_identification",
+              "difficulty": "medium",
+              "kc": "KC3",
+              "question_text": "Identify the rule for: 1, 5, 9, 13...",
+              "options": ["Add 3", "Add 4", "Multiply by 4", "Add 5"],
+              "correct_answer": "Add 4",
+              "hints": [
+                { "level": 1, "text": "Check the difference." },
+                { "level": 2, "text": "5 - 1 = ?" },
+                { "level": 3, "text": "Constant increase of 4." }
+              ],
+              "explanation": "Each term increases by 4.",
+              "remedial": "Subtract consecutive terms."
+            },
+            {
+              "question_id": "VI2",
+              "type": "visual_interpretation",
+              "difficulty": "medium",
+              "kc": "KC4",
+              "question_text": "Ramanujan sees dots in groups: 3 dots, 5 dots, 7 dots. What pattern is this?",
+              "options": ["Even numbers", "Odd numbers", "Square numbers", "Counting numbers"],
+              "correct_answer": "Odd numbers",
+              "hints": [
+                { "level": 1, "text": "Are they pairs?" },
+                { "level": 2, "text": "One dot is always left over." },
+                { "level": 3, "text": "These are odd numbers." }
+              ],
+              "explanation": "3, 5, 7 are odd numbers.",
+              "remedial": "Try pairing the dots."
+            },
+            {
+              "question_id": "VI3",
+              "type": "visual_interpretation",
+              "difficulty": "medium",
+              "kc": "KC4",
+              "question_text": "Ramanujan sees dots in groups: 2 dots, 4 dots, 6 dots. What pattern is this?",
+              "options": ["Even numbers", "Odd numbers", "Square numbers", "Counting numbers"],
+              "correct_answer": "Even numbers",
+              "hints": [
+                { "level": 1, "text": "Are they pairs?" },
+                { "level": 2, "text": "No dots are left over." },
+                { "level": 3, "text": "These are even numbers." }
+              ],
+              "explanation": "2, 4, 6 are even numbers.",
+              "remedial": "Try pairing the dots."
+            },
+            {
+              "question_id": "EX2",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Why is the number 10 considered an even number?",
+              "options": ["It ends in 0", "It can be split into two equal groups of 5", "It is a counting number", "It is a large number"],
+              "correct_answer": "It can be split into two equal groups of 5",
+              "hints": [
+                { "level": 1, "text": "Think about pairs." },
+                { "level": 2, "text": "10 / 2 = ?" },
+                { "level": 3, "text": "Even numbers divide by 2 perfectly." }
+              ],
+              "explanation": "Even numbers can be divided by 2 without a remainder.",
+              "remedial": "Try dividing 10 dots into two equal rows."
+            },
+            {
+              "question_id": "EX3",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Why is the number 11 considered an odd number?",
+              "options": ["It is a prime number", "When paired, one dot is always left over", "It is greater than 10", "It is a counting number"],
+              "correct_answer": "When paired, one dot is always left over",
+              "hints": [
+                { "level": 1, "text": "Think about pairs." },
+                { "level": 2, "text": "11 / 2 has a remainder." },
+                { "level": 3, "text": "Odd numbers have one left over." }
+              ],
+              "explanation": "Odd numbers cannot be divided into two equal whole number groups.",
+              "remedial": "Try pairing 11 dots and see the remainder."
+            },
+            {
+              "question_id": "RD2",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "What is the relationship between counting numbers (n) and even numbers?",
+              "options": ["Even = n + 1", "Even = 2 * n", "Even = n - 1", "Even = n / 2"],
+              "correct_answer": "Even = 2 * n",
+              "hints": [
+                { "level": 1, "text": "Look at the 1st, 2nd, 3rd even numbers." },
+                { "level": 2, "text": "1st: 2, 2nd: 4, 3rd: 6" },
+                { "level": 3, "text": "Double the counting number." }
+              ],
+              "explanation": "The nth even number is always 2 times n.",
+              "remedial": "Multiply counting numbers by 2."
             }
           ]
         }
@@ -146,10 +313,17 @@
           "concept_id": "triangular_numbers",
           "concept_name": "Ramanujan's Dot Triangles",
           "learning_material": "Ramanujan loved to draw patterns with dots on the floor (Kolam style). He found that some numbers of dots could form perfect triangles! 1 dot makes a tiny triangle. Add 2 more below it, and you get 3 dots. Add 3 more below that, and you get 6 dots. These are 'Triangular Numbers'.",
+          "image_url": "dots.png",
           "rule": "n(n+1)/2",
           "examples": [
             "1, 3, 6, 10, 15...",
             "Row 1: 1 dot, Row 2: 2 dots (Total 3), Row 3: 3 dots (Total 6)"
+          ],
+          "observation_options": [
+            "The difference between numbers increases by 1 each time.",
+            "Each number is the sum of consecutive counting numbers.",
+            "The numbers form a triangle shape when represented with dots.",
+            "The difference between numbers is always 2."
           ],
           "questions": [
             {
@@ -331,6 +505,134 @@
               ],
               "explanation": "Sum of consecutive triangular numbers gives square numbers.",
               "remedial": "Test with examples: 1+3=4, 3+6=9, 6+10=16."
+            },
+            {
+              "question_id": "TRI_Q1",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC1",
+              "question_text": "Identify the next triangular number: 1, 3, 6, 10, ___",
+              "options": ["12", "14", "15", "16"],
+              "correct_answer": "15",
+              "hints": [
+                { "level": 1, "text": "Check the growth." },
+                { "level": 2, "text": "+2, +3, +4..." },
+                { "level": 3, "text": "10 + 5 = ?" }
+              ],
+              "explanation": "The next triangular number is 10 + 5 = 15.",
+              "remedial": "Add the next counting number."
+            },
+            {
+              "question_id": "TRI_Q3",
+              "type": "rule_identification",
+              "difficulty": "medium",
+              "kc": "KC3",
+              "question_text": "What is the rule for the sequence 1, 3, 6, 10?",
+              "options": ["Add 2", "Add 3", "Add the next counting number", "Multiply by 2"],
+              "correct_answer": "Add the next counting number",
+              "hints": [
+                { "level": 1, "text": "Look at differences." },
+                { "level": 2, "text": "2, 3, 4..." },
+                { "level": 3, "text": "Adding consecutive numbers." }
+              ],
+              "explanation": "Triangular numbers are formed by adding 1, then 2, then 3, and so on.",
+              "remedial": "Subtract consecutive terms and see the pattern."
+            },
+            {
+              "question_id": "TRI_Q5",
+              "type": "visual_interpretation",
+              "difficulty": "medium",
+              "kc": "KC4",
+              "question_text": "How many dots are in the 4th triangular number?",
+              "options": ["6", "8", "10", "12"],
+              "correct_answer": "10",
+              "hints": [
+                { "level": 1, "text": "1st: 1, 2nd: 3, 3rd: 6" },
+                { "level": 2, "text": "Add 4 to the 3rd." },
+                { "level": 3, "text": "6 + 4 = 10" }
+              ],
+              "explanation": "The 4th triangular number is 1+2+3+4 = 10.",
+              "remedial": "Draw a triangle with 4 rows of dots."
+            },
+            {
+              "question_id": "TRI_Q6",
+              "type": "pattern_extension",
+              "difficulty": "medium",
+              "kc": "KC2",
+              "question_text": "Find the missing triangular number: 1, 3, __, 10",
+              "options": ["4", "5", "6", "7"],
+              "correct_answer": "6",
+              "hints": [
+                { "level": 1, "text": "Check the gaps." },
+                { "level": 2, "text": "1+2=3, 3+3=?" },
+                { "level": 3, "text": "The missing number is 6." }
+              ],
+              "explanation": "The sequence is 1, 3, 6, 10.",
+              "remedial": "Practice the triangular sequence."
+            },
+            {
+              "question_id": "TRI_Q8",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Why is 6 called a triangular number?",
+              "options": ["It has 3 sides", "It can form a triangle with dots (1+2+3)", "It is an even number", "It is twice 3"],
+              "correct_answer": "It can form a triangle with dots (1+2+3)",
+              "hints": [
+                { "level": 1, "text": "Think of dot patterns." },
+                { "level": 2, "text": "1 dot on top, 2 in middle, 3 on bottom." },
+                { "level": 3, "text": "Sum of consecutive rows." }
+              ],
+              "explanation": "6 dots can be arranged in a perfect triangle with 3 rows.",
+              "remedial": "Draw dots to see the triangle."
+            },
+            {
+              "question_id": "TRI_Q9",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "What is the relationship between triangular numbers and counting numbers?",
+              "options": ["Triangular = Counting * 2", "Triangular = Sum of first n counting numbers", "Triangular = Counting squared", "No relationship"],
+              "correct_answer": "Triangular = Sum of first n counting numbers",
+              "hints": [
+                { "level": 1, "text": "1st: 1, 2nd: 1+2, 3rd: 1+2+3" },
+                { "level": 2, "text": "Cumulative sum." },
+                { "level": 3, "text": "Sum of natural numbers." }
+              ],
+              "explanation": "The nth triangular number is the sum of the first n natural numbers.",
+              "remedial": "Add counting numbers sequentially."
+            },
+            {
+              "question_id": "TRI_Q10",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "What is the 5th triangular number?",
+              "options": ["10", "12", "15", "20"],
+              "correct_answer": "15",
+              "hints": [
+                { "level": 1, "text": "1+2+3+4+5" },
+                { "level": 2, "text": "10 + 5" },
+                { "level": 3, "text": "15" }
+              ],
+              "explanation": "The 5th triangular number is 1+2+3+4+5 = 15.",
+              "remedial": "Sum the first 5 counting numbers."
+            },
+            {
+              "question_id": "TRI_Q12",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Can the number 5 be a triangular number?",
+              "options": ["Yes", "No, because it doesn't form a perfect triangle", "Only if we add 1", "Maybe"],
+              "correct_answer": "No, because it doesn't form a perfect triangle",
+              "hints": [
+                { "level": 1, "text": "Check the sequence." },
+                { "level": 2, "text": "1, 3, 6..." },
+                { "level": 3, "text": "5 is skipped." }
+              ],
+              "explanation": "Triangular numbers are 1, 3, 6, 10... 5 is not in the sequence.",
+              "remedial": "Try to arrange 5 dots in a triangle."
             }
           ]
         },
@@ -338,10 +640,17 @@
           "concept_id": "square_numbers",
           "concept_name": "Ramanujan's Magic Squares",
           "learning_material": "Ramanujan also saw patterns in squares! If you arrange dots in a square grid, like a 2x2 or 3x3 grid, you get 'Square Numbers'. 1x1=1, 2x2=4, 3x3=9, 4x4=16. These numbers are the result of multiplying a number by itself.",
+          "image_url": "https://picsum.photos/seed/square-dots/400/300",
           "rule": "n^2",
           "examples": [
             "1, 4, 9, 16, 25...",
             "2x2 grid = 4 dots, 3x3 grid = 9 dots"
+          ],
+          "observation_options": [
+            "Each number is a result of multiplying a number by itself.",
+            "The difference between numbers is always the same.",
+            "The difference between numbers follows the sequence of odd numbers (3, 5, 7, 9...).",
+            "The numbers form a square shape when represented with dots."
           ],
           "questions": [
             {
@@ -770,10 +1079,17 @@
           "concept_id": "cube_numbers",
           "concept_name": "Ramanujan's Cube Towers",
           "learning_material": "Ramanujan didn't just stop at squares on the floor! He imagined building towers with blocks. If you have a cube made of smaller unit cubes, the total number of blocks follows a special pattern. A 1x1x1 cube has 1 block. A 2x2x2 cube has 8 blocks. A 3x3x3 cube has 27 blocks. These are 'Cube Numbers'. They grow much faster than squares!",
+          "image_url": "https://picsum.photos/seed/cube-blocks/400/300",
           "rule": "n^3",
           "examples": [
             "1, 8, 27, 64, 125...",
             "2x2x2 cube = 8 blocks, 3x3x3 cube = 27 blocks"
+          ],
+          "observation_options": [
+            "Each number is a result of multiplying a number by itself three times.",
+            "The numbers grow much faster than square numbers.",
+            "The difference between numbers is always the same.",
+            "The numbers represent the volume of a 3D cube."
           ],
           "questions": [
             {
@@ -1202,10 +1518,17 @@
           "concept_id": "powers_of_2",
           "concept_name": "Ramanujan's Doubling Secret",
           "learning_material": "Ramanujan was intrigued by how quickly things could grow. He imagined a single grain of rice doubling every day. 1 grain becomes 2, then 4, then 8, then 16... He called these 'Powers of 2'. Each number is the result of multiplying 2 by itself a certain number of times.",
+          "image_url": "https://picsum.photos/seed/doubling/400/300",
           "rule": "2^n",
           "examples": [
             "1, 2, 4, 8, 16, 32...",
             "2^0=1, 2^1=2, 2^2=4, 2^3=8"
+          ],
+          "observation_options": [
+            "Each number is double the previous one.",
+            "The numbers grow very quickly (exponentially).",
+            "The difference between numbers is always 2.",
+            "Each number is 2 raised to a power."
           ],
           "questions": [
             {
@@ -1506,6 +1829,7 @@
           "concept_id": "virahanka_numbers",
           "concept_name": "Ramanujan's Virahanka Secret",
           "learning_material": "Ramanujan learned about an ancient Indian pattern found in poetry and nature. It was first discovered by Virahanka! The pattern starts with 1 and 2, and every number after that is the sum of the two numbers before it. 1, 2, 3, 5, 8, 13... This pattern is found in the petals of flowers and the spirals of shells!",
+          "image_url": "https://picsum.photos/seed/fibonacci-shell/400/300",
           "rule": "n_i = n_{i-1} + n_{i-2}",
           "examples": [
             "1, 2, 3, 5, 8, 13, 21...",
@@ -1803,6 +2127,317 @@
               "remedial": "Check if each number is the sum of the two before it"
             }
           ]
+        },
+        {
+          "concept_id": "shape_patterns",
+          "concept_name": "Ramanujan's Shape Secrets",
+          "learning_material": "Ramanujan noticed that shapes follow patterns too! A triangle has 3 sides, a square has 4, and a pentagon has 5. By counting sides or corners, we can turn shapes into number patterns. It's like a secret code hidden in geometry!",
+          "image_url": "https://picsum.photos/seed/polygons/400/300",
+          "rule": "Number of sides increases by 1",
+          "examples": [
+            "Triangle (3) → Square (4) → Pentagon (5)",
+            "Circle → Circle → Circle (Repetition)"
+          ],
+          "observation_options": [
+            "The number of sides increases by 1 each time.",
+            "The shapes are all polygons with straight sides.",
+            "The shapes are getting bigger.",
+            "The number of corners is the same as the number of sides."
+          ],
+          "questions": [
+            {
+              "question_id": "SP_Q1",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC4",
+              "question_text": "Identify the pattern: Triangle → Square → Pentagon → ___",
+              "options": [
+                "Hexagon",
+                "Circle",
+                "Triangle",
+                "Rectangle"
+              ],
+              "correct_answer": "Hexagon",
+              "hints": [
+                { "level": 1, "text": "Count sides" },
+                { "level": 2, "text": "3, 4, 5 sides" },
+                { "level": 3, "text": "Next is 6 sides" }
+              ],
+              "explanation": "Each shape increases by one side",
+              "remedial": "List polygons with increasing sides"
+            },
+            {
+              "question_id": "SP_Q2",
+              "type": "pattern_extension",
+              "difficulty": "easy",
+              "kc": "KC2",
+              "question_text": "Circle → Circle → Circle → ___",
+              "options": [
+                "Triangle",
+                "Square",
+                "Circle",
+                "Pentagon"
+              ],
+              "correct_answer": "Circle",
+              "hints": [
+                { "level": 1, "text": "Observe repetition" },
+                { "level": 2, "text": "Same shape repeated" },
+                { "level": 3, "text": "Pattern does not change" }
+              ],
+              "explanation": "This is a repetition pattern where the shape remains the same",
+              "remedial": "Look for the shape that repeats"
+            },
+            {
+              "question_id": "SP_Q3",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC1",
+              "question_text": "Which sequence shows a pattern?",
+              "options": [
+                "Triangle → Square → Pentagon",
+                "Triangle → Circle → Square",
+                "Square → Triangle → Hexagon",
+                "Circle → Triangle → Line"
+              ],
+              "correct_answer": "Triangle → Square → Pentagon",
+              "hints": [
+                { "level": 1, "text": "Look for consistent rule" },
+                { "level": 2, "text": "Increasing sides" },
+                { "level": 3, "text": "3 → 4 → 5" }
+              ],
+              "explanation": "The sequence Triangle → Square → Pentagon follows a clear rule of adding one side each time",
+              "remedial": "Count the sides of each shape in the options"
+            },
+            {
+              "question_id": "SP_Q4",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC4",
+              "question_text": "A square shape has 4 sides. How many sides does a pentagon have?",
+              "options": [
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "correct_answer": "5",
+              "hints": [
+                { "level": 1, "text": "Think polygon names" },
+                { "level": 2, "text": "“Pent” means 5" },
+                { "level": 3, "text": "Pentagon = 5 sides" }
+              ],
+              "explanation": "A pentagon is a polygon with 5 sides",
+              "remedial": "Recall that 'penta' refers to five"
+            },
+            {
+              "question_id": "SP_Q5",
+              "type": "rule_identification",
+              "difficulty": "medium",
+              "kc": "KC3",
+              "question_text": "What rule generates this sequence? Triangle → Square → Pentagon → Hexagon",
+              "options": [
+                "Add 2 sides",
+                "Add 1 side",
+                "Multiply sides",
+                "Random"
+              ],
+              "correct_answer": "Add 1 side",
+              "hints": [
+                { "level": 1, "text": "Count sides" },
+                { "level": 2, "text": "3, 4, 5, 6" },
+                { "level": 3, "text": "Increase by 1" }
+              ],
+              "explanation": "Each subsequent shape has one more side than the previous one",
+              "remedial": "Compare the number of sides between adjacent shapes"
+            },
+            {
+              "question_id": "SP_Q6",
+              "type": "pattern_extension",
+              "difficulty": "medium",
+              "kc": "KC2",
+              "question_text": "Find the next shape: Square → Pentagon → Hexagon → ___",
+              "options": [
+                "Triangle",
+                "Heptagon",
+                "Octagon",
+                "Circle"
+              ],
+              "correct_answer": "Heptagon",
+              "hints": [
+                { "level": 1, "text": "Count sides" },
+                { "level": 2, "text": "4 → 5 → 6" },
+                { "level": 3, "text": "Next is 7 sides" }
+              ],
+              "explanation": "The sequence follows 4, 5, 6 sides. The next shape must have 7 sides, which is a heptagon.",
+              "remedial": "Count the sides and find the shape with 7 sides"
+            },
+            {
+              "question_id": "SP_Q7",
+              "type": "pattern_recognition",
+              "difficulty": "medium",
+              "kc": "KC4",
+              "question_text": "A pattern adds one square each step: 1 square → 2 squares → 3 squares → ___",
+              "options": [
+                "2 squares",
+                "3 squares",
+                "4 squares",
+                "5 squares"
+              ],
+              "correct_answer": "4 squares",
+              "hints": [
+                { "level": 1, "text": "Count shapes" },
+                { "level": 2, "text": "Increasing by 1" },
+                { "level": 3, "text": "3 + 1 = 4" }
+              ],
+              "explanation": "The number of squares increases by one in each step",
+              "remedial": "Count the squares in each step and add one"
+            },
+            {
+              "question_id": "SP_Q8",
+              "type": "rule_identification",
+              "difficulty": "medium",
+              "kc": "KC3",
+              "question_text": "Does this follow a pattern? Triangle → Square → Triangle → Square",
+              "options": [
+                "Yes",
+                "No"
+              ],
+              "correct_answer": "Yes",
+              "hints": [
+                { "level": 1, "text": "Look for repetition" },
+                { "level": 2, "text": "Alternating pattern" },
+                { "level": 3, "text": "Repeats regularly" }
+              ],
+              "explanation": "This is an alternating pattern where two shapes repeat in a fixed order",
+              "remedial": "Check if the shapes repeat in a predictable way"
+            },
+            {
+              "question_id": "SP_Q9",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Why does the polygon sequence increase by one side each step?",
+              "options": [
+                "Because each new shape adds one more side than the previous",
+                "Because shapes are random",
+                "Because it's an even pattern",
+                "Because Ramanujan liked squares"
+              ],
+              "correct_answer": "Because each new shape adds one more side than the previous",
+              "hints": [
+                { "level": 1, "text": "Observe sides" },
+                { "level": 2, "text": "3 → 4 → 5" },
+                { "level": 3, "text": "Increment by 1" }
+              ],
+              "explanation": "Polygon sequences are based on increasing number of sides",
+              "remedial": "Look at how the number of sides changes from one shape to the next"
+            },
+            {
+              "question_id": "SP_Q10",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Why can shape patterns be represented as number sequences?",
+              "options": [
+                "Because each shape has a countable property (like number of sides)",
+                "Because shapes are numbers",
+                "Because Ramanujan said so",
+                "They cannot be represented as numbers"
+              ],
+              "correct_answer": "Because each shape has a countable property (like number of sides)",
+              "hints": [
+                { "level": 1, "text": "Count features" },
+                { "level": 2, "text": "Sides correspond to numbers" },
+                { "level": 3, "text": "Shapes map to numbers" }
+              ],
+              "explanation": "Properties like the number of sides or corners allow us to map shapes to numerical values",
+              "remedial": "Think about what you can count on a shape"
+            },
+            {
+              "question_id": "SP_Q11",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "What number sequence is formed by counting sides of shapes? Triangle → Square → Pentagon → Hexagon",
+              "options": [
+                "1,2,3,4",
+                "2,3,4,5",
+                "3,4,5,6",
+                "4,5,6,7"
+              ],
+              "correct_answer": "3,4,5,6",
+              "hints": [
+                { "level": 1, "text": "Count sides" },
+                { "level": 2, "text": "Triangle = 3" },
+                { "level": 3, "text": "Sequence: 3,4,5,6" }
+              ],
+              "explanation": "Triangle(3), Square(4), Pentagon(5), Hexagon(6) forms the sequence 3, 4, 5, 6",
+              "remedial": "Count the sides of each shape in order"
+            },
+            {
+              "question_id": "SP_Q12",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "How are shape patterns related to number patterns?",
+              "options": [
+                "Shapes can be converted into numbers based on properties like sides",
+                "They are not related",
+                "Numbers are shapes",
+                "Shapes are always square"
+              ],
+              "correct_answer": "Shapes can be converted into numbers based on properties like sides",
+              "hints": [
+                { "level": 1, "text": "Count features" },
+                { "level": 2, "text": "Shapes → numbers" },
+                { "level": 3, "text": "Creates sequence" }
+              ],
+              "explanation": "By counting specific features of shapes, we can generate corresponding number sequences",
+              "remedial": "Think about how you would describe a shape sequence using only numbers"
+            },
+            {
+              "question_id": "SP_Q13",
+              "type": "pattern_extension",
+              "difficulty": "hard",
+              "kc": "KC2",
+              "question_text": "If a pattern follows: 3 sides → 4 sides → 5 sides → ___. What shape comes next?",
+              "options": [
+                "Square",
+                "Pentagon",
+                "Hexagon",
+                "Heptagon"
+              ],
+              "correct_answer": "Hexagon",
+              "hints": [
+                { "level": 1, "text": "Count sides" },
+                { "level": 2, "text": "Next is 6" },
+                { "level": 3, "text": "Hexagon has 6 sides" }
+              ],
+              "explanation": "The pattern is 3, 4, 5. The next number is 6, and a hexagon has 6 sides.",
+              "remedial": "Identify the shape that has 6 sides"
+            },
+            {
+              "question_id": "SP_Q14",
+              "type": "rule_identification",
+              "difficulty": "hard",
+              "kc": "KC3",
+              "question_text": "Which shape does NOT belong in the sequence? Triangle → Square → Pentagon → Circle → Hexagon",
+              "options": [
+                "Triangle",
+                "Pentagon",
+                "Circle",
+                "Hexagon"
+              ],
+              "correct_answer": "Circle",
+              "hints": [
+                { "level": 1, "text": "Check sides" },
+                { "level": 2, "text": "Circle has no sides" },
+                { "level": 3, "text": "Others follow pattern" }
+              ],
+              "explanation": "Circle breaks the pattern because it doesn't have straight sides like the other polygons in the sequence",
+              "remedial": "Count the sides of each shape and see which one doesn't fit the 3, 4, 5, 6 rule"
+            }
+          ]
         }
       ]
     },
@@ -1813,11 +2448,18 @@
           "concept_id": "odd_square_relationship",
           "concept_name": "The Secret of Odd and Square",
           "learning_material": "Ramanujan discovered a beautiful secret: if you add consecutive odd numbers starting from 1, you always get a square number! 1 = 1 (1^2), 1 + 3 = 4 (2^2), 1 + 3 + 5 = 9 (3^2). It's like building a square layer by layer with odd numbers.",
+          "image_url": "https://picsum.photos/seed/math-pattern-1/400/300",
           "rule": "Sum of first n odd numbers = n^2",
           "examples": [
             "1 + 3 = 4",
             "1 + 3 + 5 = 9",
             "1 + 3 + 5 + 7 = 16"
+          ],
+          "observation_options": [
+            "Adding consecutive odd numbers starting from 1 always gives a square number.",
+            "Each new odd number adds a new layer to form a larger square.",
+            "The sum of odd numbers is always even.",
+            "The sum of odd numbers is always a prime number."
           ],
           "questions": [
             {
@@ -1849,6 +2491,214 @@
               ],
               "explanation": "Adding the first n odd numbers always creates the nth square number.",
               "remedial": "Draw square dots visually."
+            },
+            {
+              "question_id": "OS1",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC1",
+              "question_text": "What is the sum of the first two odd numbers: 1 + 3?",
+              "options": ["3", "4", "5", "6"],
+              "correct_answer": "4",
+              "hints": [
+                { "level": 1, "text": "Simple addition." },
+                { "level": 2, "text": "1 + 3 = ?" },
+                { "level": 3, "text": "The result is a square." }
+              ],
+              "explanation": "1 + 3 = 4, which is 2².",
+              "remedial": "Add 1 and 3."
+            },
+            {
+              "question_id": "OS2",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC1",
+              "question_text": "What is the sum of the first three odd numbers: 1 + 3 + 5?",
+              "options": ["7", "8", "9", "10"],
+              "correct_answer": "9",
+              "hints": [
+                { "level": 1, "text": "Add them up." },
+                { "level": 2, "text": "4 + 5 = ?" },
+                { "level": 3, "text": "The result is 3²." }
+              ],
+              "explanation": "1 + 3 + 5 = 9, which is 3².",
+              "remedial": "Add 1, 3, and 5."
+            },
+            {
+              "question_id": "OS3",
+              "type": "pattern_extension",
+              "difficulty": "easy",
+              "kc": "KC2",
+              "question_text": "Identify the next square number in the sequence: 1, 4, 9, 16, ___",
+              "options": ["20", "24", "25", "30"],
+              "correct_answer": "25",
+              "hints": [
+                { "level": 1, "text": "These are squares: 1², 2², 3², 4²." },
+                { "level": 2, "text": "What is 5²?" },
+                { "level": 3, "text": "5 * 5 = 25" }
+              ],
+              "explanation": "The next square number is 5² = 25.",
+              "remedial": "Multiply 5 by itself."
+            },
+            {
+              "question_id": "OS4",
+              "type": "rule_identification",
+              "difficulty": "medium",
+              "kc": "KC3",
+              "question_text": "What is the rule for the sequence 1, 4, 9, 16?",
+              "options": ["Add 3", "Multiply by 2", "Square of counting numbers", "Add 5"],
+              "correct_answer": "Square of counting numbers",
+              "hints": [
+                { "level": 1, "text": "1*1, 2*2, 3*3..." },
+                { "level": 2, "text": "n * n" },
+                { "level": 3, "text": "Square numbers." }
+              ],
+              "explanation": "Each term is the square of its position (n²).",
+              "remedial": "Multiply each counting number by itself."
+            },
+            {
+              "question_id": "OS5",
+              "type": "relationship",
+              "difficulty": "medium",
+              "kc": "KC6",
+              "question_text": "How many consecutive odd numbers do you need to add to get 16?",
+              "options": ["3", "4", "5", "6"],
+              "correct_answer": "4",
+              "hints": [
+                { "level": 1, "text": "16 is a square." },
+                { "level": 2, "text": "√16 = ?" },
+                { "level": 3, "text": "4 * 4 = 16" }
+              ],
+              "explanation": "The sum of the first 4 odd numbers is 4² = 16.",
+              "remedial": "Check 1+3+5+7."
+            },
+            {
+              "question_id": "OS6",
+              "type": "relationship",
+              "difficulty": "medium",
+              "kc": "KC6",
+              "question_text": "How many consecutive odd numbers do you need to add to get 25?",
+              "options": ["4", "5", "6", "7"],
+              "correct_answer": "5",
+              "hints": [
+                { "level": 1, "text": "25 is a square." },
+                { "level": 2, "text": "√25 = ?" },
+                { "level": 3, "text": "5 * 5 = 25" }
+              ],
+              "explanation": "The sum of the first 5 odd numbers is 5² = 25.",
+              "remedial": "Check 1+3+5+7+9."
+            },
+            {
+              "question_id": "OS7",
+              "type": "visual_interpretation",
+              "difficulty": "medium",
+              "kc": "KC4",
+              "question_text": "A 3x3 square of dots is built. How many odd numbers were added to form it?",
+              "options": ["2", "3", "4", "5"],
+              "correct_answer": "3",
+              "hints": [
+                { "level": 1, "text": "3x3 = 9 dots." },
+                { "level": 2, "text": "9 is the sum of how many odds?" },
+                { "level": 3, "text": "1+3+5" }
+              ],
+              "explanation": "A 3x3 square represents the sum of the first 3 odd numbers.",
+              "remedial": "Count the layers in a 3x3 dot square."
+            },
+            {
+              "question_id": "OS8",
+              "type": "visual_interpretation",
+              "difficulty": "medium",
+              "kc": "KC4",
+              "question_text": "A 4x4 square of dots is built. How many odd numbers were added to form it?",
+              "options": ["3", "4", "5", "6"],
+              "correct_answer": "4",
+              "hints": [
+                { "level": 1, "text": "4x4 = 16 dots." },
+                { "level": 2, "text": "16 is the sum of how many odds?" },
+                { "level": 3, "text": "1+3+5+7" }
+              ],
+              "explanation": "A 4x4 square represents the sum of the first 4 odd numbers.",
+              "remedial": "Count the layers in a 4x4 dot square."
+            },
+            {
+              "question_id": "OS9",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Why does adding 1 + 3 + 5 equal 9?",
+              "options": ["Because they are prime", "Because they form a 3x3 square visually", "Because 9 is a lucky number", "Because 5+4=9"],
+              "correct_answer": "Because they form a 3x3 square visually",
+              "hints": [
+                { "level": 1, "text": "Think of layers." },
+                { "level": 2, "text": "1 dot, then 3 around it, then 5 around that." },
+                { "level": 3, "text": "Builds a square." }
+              ],
+              "explanation": "Each consecutive odd number adds a new 'L-shaped' layer to form a perfect square.",
+              "remedial": "Draw the dots layer by layer."
+            },
+            {
+              "question_id": "OS10",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Explain why 1 + 3 + 5 + 7 = 16.",
+              "options": ["It is a random rule", "It forms a 4x4 square visually", "It is the sum of even numbers", "16 is twice 8"],
+              "correct_answer": "It forms a 4x4 square visually",
+              "hints": [
+                { "level": 1, "text": "Think of layers." },
+                { "level": 2, "text": "4 layers of dots." },
+                { "level": 3, "text": "Square shape." }
+              ],
+              "explanation": "Adding the first 4 odd numbers builds a 4x4 square.",
+              "remedial": "Draw 16 dots in a 4x4 grid."
+            },
+            {
+              "question_id": "OS11",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "What is the sum of the first 10 odd numbers?",
+              "options": ["50", "100", "110", "121"],
+              "correct_answer": "100",
+              "hints": [
+                { "level": 1, "text": "Use the rule: n²." },
+                { "level": 2, "text": "10 * 10 = ?" },
+                { "level": 3, "text": "100" }
+              ],
+              "explanation": "The sum of the first n odd numbers is n². So, 10² = 100.",
+              "remedial": "Square the number 10."
+            },
+            {
+              "question_id": "OS12",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "If you add 'n' consecutive odd numbers, what is the result?",
+              "options": ["n + 2", "2 * n", "n²", "n³"],
+              "correct_answer": "n²",
+              "hints": [
+                { "level": 1, "text": "Try n=1, n=2, n=3." },
+                { "level": 2, "text": "1, 4, 9..." },
+                { "level": 3, "text": "Square numbers." }
+              ],
+              "explanation": "The sum of the first n odd numbers is always n².",
+              "remedial": "Observe the pattern of sums."
+            },
+            {
+              "question_id": "OS13",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Can the number 20 be formed by adding consecutive odd numbers starting from 1?",
+              "options": ["Yes", "No, because 20 is not a square number", "Only if we add 1", "Maybe"],
+              "correct_answer": "No, because 20 is not a square number",
+              "hints": [
+                { "level": 1, "text": "Is 20 a square?" },
+                { "level": 2, "text": "4²=16, 5²=25" },
+                { "level": 3, "text": "20 is skipped." }
+              ],
+              "explanation": "Only square numbers can be formed by summing consecutive odd numbers starting from 1.",
+              "remedial": "Check if any number multiplied by itself is 20."
             }
           ]
         },
@@ -1856,11 +2706,18 @@
           "concept_id": "triangular_square_relationship",
           "concept_name": "Triangles Joining to Form Squares",
           "learning_material": "What happens when you put two consecutive triangular numbers together? Ramanujan saw that they perfectly join to form a square! 1 + 3 = 4, 3 + 6 = 9, 6 + 10 = 16. The world of patterns is full of such connections.",
+          "image_url": "https://picsum.photos/seed/math-pattern-2/400/300",
           "rule": "T(n) + T(n-1) = n^2",
           "examples": [
             "1 + 3 = 4",
             "3 + 6 = 9",
             "6 + 10 = 16"
+          ],
+          "observation_options": [
+            "Adding two consecutive triangular numbers always gives a square number.",
+            "Two triangles can be joined to form a square.",
+            "The sum of triangular numbers is always a cube number.",
+            "The difference between triangular numbers is always the same."
           ],
           "questions": [
             {
@@ -1892,6 +2749,525 @@
               ],
               "explanation": "Sum of consecutive triangular numbers gives square numbers.",
               "remedial": "Practice triangular numbers addition."
+            },
+            {
+              "question_id": "TS1",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC1",
+              "question_text": "What is the sum of the first two triangular numbers: 1 + 3?",
+              "options": ["3", "4", "5", "6"],
+              "correct_answer": "4",
+              "hints": [
+                { "level": 1, "text": "Simple addition." },
+                { "level": 2, "text": "1 + 3 = ?" },
+                { "level": 3, "text": "The result is a square." }
+              ],
+              "explanation": "1 + 3 = 4, which is 2².",
+              "remedial": "Add 1 and 3."
+            },
+            {
+              "question_id": "TS2",
+              "type": "pattern_recognition",
+              "difficulty": "easy",
+              "kc": "KC1",
+              "question_text": "What is the sum of the 2nd and 3rd triangular numbers: 3 + 6?",
+              "options": ["8", "9", "10", "12"],
+              "correct_answer": "9",
+              "hints": [
+                { "level": 1, "text": "Simple addition." },
+                { "level": 2, "text": "3 + 6 = ?" },
+                { "level": 3, "text": "The result is 3²." }
+              ],
+              "explanation": "3 + 6 = 9, which is 3².",
+              "remedial": "Add 3 and 6."
+            },
+            {
+              "question_id": "TS3",
+              "type": "pattern_extension",
+              "difficulty": "easy",
+              "kc": "KC2",
+              "question_text": "What is the sum of the 3rd and 4th triangular numbers: 6 + 10?",
+              "options": ["15", "16", "17", "18"],
+              "correct_answer": "16",
+              "hints": [
+                { "level": 1, "text": "Simple addition." },
+                { "level": 2, "text": "6 + 10 = ?" },
+                { "level": 3, "text": "The result is 4²." }
+              ],
+              "explanation": "6 + 10 = 16, which is 4².",
+              "remedial": "Add 6 and 10."
+            },
+            {
+              "question_id": "TS4",
+              "type": "rule_identification",
+              "difficulty": "medium",
+              "kc": "KC3",
+              "question_text": "What is the rule for adding two consecutive triangular numbers T(n) + T(n-1)?",
+              "options": ["n + 1", "2 * n", "n²", "n³"],
+              "correct_answer": "n²",
+              "hints": [
+                { "level": 1, "text": "Try examples." },
+                { "level": 2, "text": "1+3=4, 3+6=9" },
+                { "level": 3, "text": "Square numbers." }
+              ],
+              "explanation": "The sum of two consecutive triangular numbers is always a square number.",
+              "remedial": "Observe the results of adding consecutive triangles."
+            },
+            {
+              "question_id": "TS5",
+              "type": "relationship",
+              "difficulty": "medium",
+              "kc": "KC6",
+              "question_text": "Which two triangular numbers add up to 25?",
+              "options": ["6 and 10", "10 and 15", "15 and 21", "1 and 3"],
+              "correct_answer": "10 and 15",
+              "hints": [
+                { "level": 1, "text": "25 is 5²." },
+                { "level": 2, "text": "Look for consecutive triangles." },
+                { "level": 3, "text": "10 + 15 = 25" }
+              ],
+              "explanation": "The 4th (10) and 5th (15) triangular numbers sum to 5² (25).",
+              "remedial": "Check the triangular sequence: 1, 3, 6, 10, 15..."
+            },
+            {
+              "question_id": "TS6",
+              "type": "relationship",
+              "difficulty": "medium",
+              "kc": "KC6",
+              "question_text": "Which two triangular numbers add up to 36?",
+              "options": ["10 and 15", "15 and 21", "21 and 28", "6 and 10"],
+              "correct_answer": "15 and 21",
+              "hints": [
+                { "level": 1, "text": "36 is 6²." },
+                { "level": 2, "text": "Look for consecutive triangles." },
+                { "level": 3, "text": "15 + 21 = 36" }
+              ],
+              "explanation": "The 5th (15) and 6th (21) triangular numbers sum to 6² (36).",
+              "remedial": "Check the triangular sequence."
+            },
+            {
+              "question_id": "TS7",
+              "type": "visual_interpretation",
+              "difficulty": "medium",
+              "kc": "KC4",
+              "question_text": "If you join two consecutive triangular dot patterns, what shape do they form?",
+              "options": ["Circle", "Triangle", "Square", "Hexagon"],
+              "correct_answer": "Square",
+              "hints": [
+                { "level": 1, "text": "Try it with 1 and 3 dots." },
+                { "level": 2, "text": "They fit together." },
+                { "level": 3, "text": "Forms a square grid." }
+              ],
+              "explanation": "Two consecutive triangles perfectly complement each other to form a square.",
+              "remedial": "Draw two triangles and try to join them."
+            },
+            {
+              "question_id": "TS8",
+              "type": "visual_interpretation",
+              "difficulty": "medium",
+              "kc": "KC4",
+              "question_text": "Visualizing the 3rd and 4th triangular numbers together, how many dots are there in total?",
+              "options": ["10", "12", "16", "20"],
+              "correct_answer": "16",
+              "hints": [
+                { "level": 1, "text": "3rd: 6 dots, 4th: 10 dots." },
+                { "level": 2, "text": "6 + 10 = ?" },
+                { "level": 3, "text": "16" }
+              ],
+              "explanation": "The sum is 16, which forms a 4x4 square.",
+              "remedial": "Add 6 and 10."
+            },
+            {
+              "question_id": "TS9",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Why do two consecutive triangular numbers always form a square?",
+              "options": ["Because they are both even", "Because they fit together like puzzle pieces to form a grid", "Because they are prime", "It's a coincidence"],
+              "correct_answer": "Because they fit together like puzzle pieces to form a grid",
+              "hints": [
+                { "level": 1, "text": "Think of their shapes." },
+                { "level": 2, "text": "One triangle is slightly smaller." },
+                { "level": 3, "text": "They join at the diagonal." }
+              ],
+              "explanation": "The nth and (n-1)th triangles join along a diagonal to form an n x n square.",
+              "remedial": "Draw a 3x3 square and divide it diagonally."
+            },
+            {
+              "question_id": "TS10",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Explain the sum 6 + 10 = 16 in terms of patterns.",
+              "options": ["It is the sum of two even numbers", "It is the sum of the 3rd and 4th triangular numbers forming the 4th square", "It is a random addition", "16 is twice 8"],
+              "correct_answer": "It is the sum of the 3rd and 4th triangular numbers forming the 4th square",
+              "hints": [
+                { "level": 1, "text": "Identify 6 and 10." },
+                { "level": 2, "text": "Triangular numbers." },
+                { "level": 3, "text": "Result is 4²." }
+              ],
+              "explanation": "T(3) + T(4) = 4² = 16.",
+              "remedial": "Identify the positions of 6 and 10 in the triangular sequence."
+            },
+            {
+              "question_id": "TS11",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "What is the result of T(5) + T(4)?",
+              "options": ["20", "25", "30", "36"],
+              "correct_answer": "25",
+              "hints": [
+                { "level": 1, "text": "T(5) = 15, T(4) = 10." },
+                { "level": 2, "text": "15 + 10 = ?" },
+                { "level": 3, "text": "25" }
+              ],
+              "explanation": "T(5) + T(4) = 5² = 25.",
+              "remedial": "Add 15 and 10."
+            },
+            {
+              "question_id": "TS12",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "What is the result of T(10) + T(9)?",
+              "options": ["81", "90", "100", "110"],
+              "correct_answer": "100",
+              "hints": [
+                { "level": 1, "text": "Use the rule n²." },
+                { "level": 2, "text": "10 * 10 = ?" },
+                { "level": 3, "text": "100" }
+              ],
+              "explanation": "T(n) + T(n-1) = n². So, T(10) + T(9) = 10² = 100.",
+              "remedial": "Square the number 10."
+            },
+            {
+              "question_id": "TS13",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Can any two triangular numbers form a square when added?",
+              "options": ["Yes", "No, they must be consecutive", "Only if they are even", "Only if they are odd"],
+              "correct_answer": "No, they must be consecutive",
+              "hints": [
+                { "level": 1, "text": "Try 1 + 6." },
+                { "level": 2, "text": "7 is not a square." },
+                { "level": 3, "text": "They must be next to each other." }
+              ],
+              "explanation": "Only consecutive triangular numbers (like T(n) and T(n-1)) sum to a square number.",
+              "remedial": "Test with non-consecutive examples."
+            }
+          ]
+        },
+        {
+          "concept_id": "pattern_relationships_discovery",
+          "concept_name": "Ramanujan's Pattern Connections",
+          "learning_material": "Ramanujan loved finding how different patterns talk to each other! He found that odd numbers build squares, and triangular numbers can also join together to make squares. These connections show the deep harmony in the world of numbers.",
+          "image_url": "complete_graphs.png",
+          "rule": "Connecting different number sequences",
+          "examples": [
+            "Odd numbers → Square numbers",
+            "Triangular + Triangular = Square"
+          ],
+          "observation_options": [
+            "Different number patterns are connected in surprising ways.",
+            "Odd numbers build squares, and triangular numbers also join to make squares.",
+            "All numbers are prime.",
+            "Patterns have no relationship to each other."
+          ],
+          "questions": [
+            {
+              "question_id": "PR_Q1",
+              "type": "relationship",
+              "difficulty": "easy",
+              "kc": "KC6",
+              "question_text": "What do you get when you add odd numbers? 1 + 3 = 4, 1 + 3 + 5 = 9",
+              "options": [
+                "Even numbers",
+                "Square numbers",
+                "Cube numbers",
+                "Prime numbers"
+              ],
+              "correct_answer": "Square numbers",
+              "hints": [
+                { "level": 1, "text": "Calculate results" },
+                { "level": 2, "text": "4, 9" },
+                { "level": 3, "text": "These are squares" }
+              ],
+              "explanation": "Sum of consecutive odd numbers forms square numbers",
+              "remedial": "Try adding more odd numbers"
+            },
+            {
+              "question_id": "PR_Q2",
+              "type": "relationship",
+              "difficulty": "easy",
+              "kc": "KC6",
+              "question_text": "What do triangular numbers represent?",
+              "options": [
+                "Multiplication",
+                "Sum of consecutive numbers",
+                "Squares",
+                "Cubes"
+              ],
+              "correct_answer": "Sum of consecutive numbers",
+              "hints": [
+                { "level": 1, "text": "Look at formation" },
+                { "level": 2, "text": "1 + 2 + 3" },
+                { "level": 3, "text": "Sum pattern" }
+              ],
+              "explanation": "Triangular numbers are formed by adding consecutive counting numbers",
+              "remedial": "Look at how 1, 3, 6 are made"
+            },
+            {
+              "question_id": "PR_Q3",
+              "type": "relationship",
+              "difficulty": "easy",
+              "kc": "KC1",
+              "question_text": "Which pair is correctly related?",
+              "options": [
+                "Odd → Cube",
+                "Odd → Square",
+                "Even → Cube",
+                "Square → Odd"
+              ],
+              "correct_answer": "Odd → Square",
+              "hints": [
+                { "level": 1, "text": "Think addition" },
+                { "level": 2, "text": "Odd numbers sum" },
+                { "level": 3, "text": "Forms squares" }
+              ],
+              "explanation": "The sum of consecutive odd numbers starting from 1 is always a square number",
+              "remedial": "Test 1+3 and see if it's a square"
+            },
+            {
+              "question_id": "PR_Q4",
+              "type": "relationship",
+              "difficulty": "easy",
+              "kc": "KC6",
+              "question_text": "Triangular numbers are related to which sequence?",
+              "options": [
+                "Odd numbers",
+                "Counting numbers",
+                "Square numbers",
+                "Prime numbers"
+              ],
+              "correct_answer": "Counting numbers",
+              "hints": [
+                { "level": 1, "text": "How are they formed?" },
+                { "level": 2, "text": "Add counting numbers" },
+                { "level": 3, "text": "1 + 2 + 3" }
+              ],
+              "explanation": "Triangular numbers are the cumulative sums of counting numbers",
+              "remedial": "Think about how you build a triangle of dots"
+            },
+            {
+              "question_id": "PR_Q5",
+              "type": "relationship",
+              "difficulty": "medium",
+              "kc": "KC6",
+              "question_text": "What sequence results from adding consecutive triangular numbers? Example: 1 + 3 = 4, 3 + 6 = 9",
+              "options": [
+                "Odd numbers",
+                "Square numbers",
+                "Cube numbers",
+                "Even numbers"
+              ],
+              "correct_answer": "Square numbers",
+              "hints": [
+                { "level": 1, "text": "Calculate sums" },
+                { "level": 2, "text": "4, 9" },
+                { "level": 3, "text": "Square numbers" }
+              ],
+              "explanation": "Adding two consecutive triangular numbers always results in a square number",
+              "remedial": "Try adding 6 + 10 and see if it's a square"
+            },
+            {
+              "question_id": "PR_Q6",
+              "type": "relationship",
+              "difficulty": "medium",
+              "kc": "KC3",
+              "question_text": "Which relationship is correct?",
+              "options": [
+                "Square numbers come from adding even numbers",
+                "Square numbers come from adding odd numbers",
+                "Cube numbers come from adding 2",
+                "Triangular numbers come from multiplication"
+              ],
+              "correct_answer": "Square numbers come from adding odd numbers",
+              "hints": [
+                { "level": 1, "text": "Think of squares" },
+                { "level": 2, "text": "1+3+5" },
+                { "level": 3, "text": "9" }
+              ],
+              "explanation": "Square numbers are the sums of consecutive odd numbers",
+              "remedial": "Check if 1+3+5 equals a square"
+            },
+            {
+              "question_id": "PR_Q7",
+              "type": "relationship",
+              "difficulty": "medium",
+              "kc": "KC6",
+              "question_text": "If triangular numbers are formed by adding counting numbers, what does this imply?",
+              "options": [
+                "They are cumulative sums of natural numbers",
+                "They are random",
+                "They are always even",
+                "They are powers of 2"
+              ],
+              "correct_answer": "They are cumulative sums of natural numbers",
+              "hints": [
+                { "level": 1, "text": "Look at process" },
+                { "level": 2, "text": "1 + 2 + 3" },
+                { "level": 3, "text": "Builds total" }
+              ],
+              "explanation": "Triangular numbers are defined as the sum of the first n natural numbers",
+              "remedial": "Think about the definition of triangular numbers"
+            },
+            {
+              "question_id": "PR_Q8",
+              "type": "relationship",
+              "difficulty": "medium",
+              "kc": "KC6",
+              "question_text": "Which grows faster?",
+              "options": [
+                "Square numbers",
+                "Triangular numbers"
+              ],
+              "correct_answer": "Square numbers",
+              "hints": [
+                { "level": 1, "text": "Compare values" },
+                { "level": 2, "text": "4 vs 3, 9 vs 6" },
+                { "level": 3, "text": "Squares increase faster" }
+              ],
+              "explanation": "Square numbers (n²) grow faster than triangular numbers (n(n+1)/2)",
+              "remedial": "Compare the 5th square number with the 5th triangular number"
+            },
+            {
+              "question_id": "PR_Q9",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Explain why adding consecutive odd numbers forms square numbers.",
+              "options": [
+                "Because each odd number adds a new layer to form a square",
+                "Because odd numbers are magic",
+                "Because it's a rule of addition",
+                "It only works for small numbers"
+              ],
+              "correct_answer": "Because each odd number adds a new layer to form a square",
+              "hints": [
+                { "level": 1, "text": "Think visually" },
+                { "level": 2, "text": "Build squares layer by layer" },
+                { "level": 3, "text": "Odd numbers form borders" }
+              ],
+              "explanation": "Visually, adding the next odd number adds an 'L-shaped' layer to the existing square, creating a larger square.",
+              "remedial": "Draw a 2x2 square and see how adding 5 dots makes it a 3x3 square"
+            },
+            {
+              "question_id": "PR_Q10",
+              "type": "explanation",
+              "difficulty": "hard",
+              "kc": "KC5",
+              "question_text": "Explain the relationship between triangular numbers and square numbers.",
+              "options": [
+                "Sum of two consecutive triangular numbers gives a square number",
+                "They are the same sequence",
+                "Triangular numbers are squares divided by 2",
+                "There is no relationship"
+              ],
+              "correct_answer": "Sum of two consecutive triangular numbers gives a square number",
+              "hints": [
+                { "level": 1, "text": "Try examples" },
+                { "level": 2, "text": "3 + 6 = 9" },
+                { "level": 3, "text": "Square result" }
+              ],
+              "explanation": "Two consecutive triangles can be joined to form a square",
+              "remedial": "Try adding 10 and 15"
+            },
+            {
+              "question_id": "PR_Q11",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "If Tₙ is a triangular number, what is Tₙ + Tₙ₊₁?",
+              "options": [
+                "A square number",
+                "A cube number",
+                "An odd number",
+                "A prime number"
+              ],
+              "correct_answer": "A square number",
+              "hints": [
+                { "level": 1, "text": "Use examples" },
+                { "level": 2, "text": "Add consecutive triangular numbers" },
+                { "level": 3, "text": "Result is square" }
+              ],
+              "explanation": "The sum of the nth and (n+1)th triangular numbers is (n+1)²",
+              "remedial": "Test with T₂ (3) and T₃ (6)"
+            },
+            {
+              "question_id": "PR_Q12",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "How are cube numbers different from square numbers in growth?",
+              "options": [
+                "Cube numbers grow faster because they involve three factors",
+                "Square numbers grow faster",
+                "They grow at the same rate",
+                "Cube numbers grow slower"
+              ],
+              "correct_answer": "Cube numbers grow faster because they involve three factors",
+              "hints": [
+                { "level": 1, "text": "Compare formulas" },
+                { "level": 2, "text": "n² vs n³" },
+                { "level": 3, "text": "Extra multiplication increases growth" }
+              ],
+              "explanation": "Cubes (n³) involve an additional multiplication by n compared to squares (n²), leading to much faster growth as n increases.",
+              "remedial": "Compare 10² with 10³"
+            },
+            {
+              "question_id": "PR_Q13",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC6",
+              "question_text": "If you add the first 4 odd numbers, what pattern appears?",
+              "options": [
+                "Square number (16)",
+                "Triangular number (10)",
+                "Cube number (64)",
+                "Prime number (17)"
+              ],
+              "correct_answer": "Square number (16)",
+              "hints": [
+                { "level": 1, "text": "Add numbers" },
+                { "level": 2, "text": "1+3+5+7" },
+                { "level": 3, "text": "16" }
+              ],
+              "explanation": "1 + 3 + 5 + 7 = 16, which is 4²",
+              "remedial": "Perform the addition 1 + 3 + 5 + 7"
+            },
+            {
+              "question_id": "PR_Q14",
+              "type": "relationship",
+              "difficulty": "hard",
+              "kc": "KC3",
+              "question_text": "Which statement is incorrect?",
+              "options": [
+                "Odd numbers → Square numbers",
+                "Triangular numbers → Square numbers",
+                "Square numbers → Triangular numbers",
+                "Counting numbers → Triangular numbers"
+              ],
+              "correct_answer": "Square numbers → Triangular numbers",
+              "hints": [
+                { "level": 1, "text": "Check relationships" },
+                { "level": 2, "text": "Known mappings" },
+                { "level": 3, "text": "Square → triangular is not direct" }
+              ],
+              "explanation": "While odd numbers sum to squares and counting numbers sum to triangular numbers, there isn't a direct simple rule that maps square numbers to triangular numbers in the same way.",
+              "remedial": "Review the established relationships between patterns"
             }
           ]
         }

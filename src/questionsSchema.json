@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Question Repository",
+  "description": "A structured repository of questions for the Ramanujan Math ITS",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "question_id": {
+        "type": "string",
+        "description": "Unique identifier for the question (e.g., PR1, TRI_Q1)"
+      },
+      "concept_id": {
+        "type": "string",
+        "description": "The ID of the concept this question belongs to"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "pattern_recognition",
+          "pattern_extension",
+          "rule_identification",
+          "visual_interpretation",
+          "explanation",
+          "relationship"
+        ]
+      },
+      "difficulty": {
+        "type": "string",
+        "enum": ["easy", "medium", "hard"]
+      },
+      "kc": {
+        "type": "string",
+        "enum": ["KC1", "KC2", "KC3", "KC4", "KC5", "KC6"],
+        "description": "Knowledge Component code"
+      },
+      "question_text": {
+        "type": "string",
+        "description": "The actual question text presented to the learner"
+      },
+      "options": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 4,
+        "maxItems": 4,
+        "description": "Four multiple-choice options"
+      },
+      "correct_answer": {
+        "type": "string",
+        "description": "The exact string matching the correct option"
+      },
+      "hints": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "level": { "type": "integer", "minimum": 1, "maximum": 3 },
+            "text": { "type": "string" }
+          },
+          "required": ["level", "text"]
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Three levels of hints (Scaffolding)"
+      },
+      "explanation": {
+        "type": "string",
+        "description": "Detailed explanation of why the answer is correct"
+      },
+      "remedial": {
+        "type": "string",
+        "description": "Actionable advice for learners who get it wrong"
+      }
+    },
+    "required": [
+      "question_id",
+      "concept_id",
+      "type",
+      "difficulty",
+      "kc",
+      "question_text",
+      "options",
+      "correct_answer",
+      "hints",
+      "explanation",
+      "remedial"
+    ]
+  }
+}

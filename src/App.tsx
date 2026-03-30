@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, Component } from 'react';
 import { 
   BookOpen, 
   CheckCircle, 
@@ -24,7 +24,8 @@ import {
   Shapes,
   Grid,
   Link2,
-  Info
+  Info,
+  AlertTriangle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
@@ -37,20 +38,96 @@ import {
   Question, 
   Action, 
   ErrorType,
-  Interaction
+  Interaction,
+  KC,
+  KCState
 } from './types';
-import { INITIAL_LEARNER_STATE, updateLearnerModel, detectErrorType } from './learnerModel';
+import { INITIAL_LEARNER_STATE, updateLearnerModel, detectErrorType, BKT_PARAMS } from './learnerModel';
 import { decideNextAction, selectNextQuestion, getErrorAdaptation } from './pedagogicalModel';
 import domainData from './domainModel.json';
 
 const domainModel = domainData as DomainModel;
 
+enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId: string | undefined;
+    email: string | null | undefined;
+    emailVerified: boolean | undefined;
+    isAnonymous: boolean | undefined;
+    tenantId: string | null | undefined;
+    providerInfo: {
+      providerId: string;
+      displayName: string | null;
+      email: string | null;
+      photoUrl: string | null;
+    }[];
+  }
+}
+
+function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo: auth.currentUser?.providerData.map(provider => ({
+        providerId: provider.providerId,
+        displayName: provider.displayName,
+        email: provider.email,
+        photoUrl: provider.photoURL
+      })) || []
+    },
+    operationType,
+    path
+  }
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  alert(`Database Error: ${errInfo.error}`);
+}
+
 export default function App() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [learnerState, setLearnerState] = useState<LearnerState | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isDarkMode, setIsDarkMode] = useState(false);
-  const [view, setView] = useState<'dashboard' | 'learning' | 'assessment' | 'profile' | 'prior_test'>('dashboard');
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('theme');
+      if (saved) return saved === 'dark';
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return false;
+  });
+  const [view, setView] = useState<'dashboard' | 'learning' | 'assessment' | 'profile' | 'prior_test' | 'admin_dashboard'>('dashboard');
+  const [isDeveloperMode, setIsDeveloperMode] = useState(false);
+  const [devPasswordInput, setDevPasswordInput] = useState('');
+  const [showDevLogin, setShowDevLogin] = useState(false);
+  const [allUsersData, setAllUsersData] = useState<LearnerState[]>([]);
+  const aggregateStats = useMemo(() => {
+    if (allUsersData.length === 0) return null;
+    const totalLearners = allUsersData.length;
+    const avgAccuracy = allUsersData.reduce((acc, u) => acc + u.performance.accuracy, 0) / totalLearners;
+    const totalInteractions = allUsersData.reduce((acc, u) => acc + u.interaction_history.length, 0);
+    const avgHints = allUsersData.reduce((acc, u) => acc + u.behavior.hints_used, 0) / totalLearners;
+    
+    return { totalLearners, avgAccuracy, totalInteractions, avgHints };
+  }, [allUsersData]);
+
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [selectedUserStats, setSelectedUserStats] = useState<LearnerState | null>(null);
   
   // Tutoring Session State
   const [currentConcept, setCurrentConcept] = useState<Concept | null>(null);
@@ -62,8 +139,10 @@ export default function App() {
   const [startTime, setStartTime] = useState(0);
   const [showExplanation, setShowExplanation] = useState(false);
   const [hasObserved, setHasObserved] = useState(false);
-  const [observationInput, setObservationInput] = useState('');
+  const [observationInput, setObservationInput] = useState<string[]>([]);
   const [isRemedialMode, setIsRemedialMode] = useState(false);
+  const [learningStep, setLearningStep] = useState<'intro' | 'observation' | 'discovery'>('intro');
+  const [discoveryInput, setDiscoveryInput] = useState('');
   
   // Prior Test State
   const [priorTestIndex, setPriorTestIndex] = useState(0);
@@ -98,7 +177,7 @@ export default function App() {
           console.warn(`Invalid current_concept found: ${data.current_concept}. Resetting to ${allConcepts[0].concept_id}`);
           data.current_concept = allConcepts[0].concept_id;
           // Update Firestore with the corrected state
-          setDoc(docRef, data);
+          setDoc(docRef, data).catch(error => handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`));
         }
 
         setLearnerState(data);
@@ -108,13 +187,13 @@ export default function App() {
       } else {
         // Initialize new learner state
         const initialState = INITIAL_LEARNER_STATE(user.uid);
-        setDoc(docRef, initialState);
+        setDoc(docRef, initialState).catch(error => handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`));
         setLearnerState(initialState);
         setView('prior_test');
       }
       setLoading(false);
     }, (error) => {
-      console.error("Firestore Error: ", error);
+      handleFirestoreError(error, OperationType.GET, `users/${user.uid}`);
       setLoading(false);
     });
 
@@ -125,8 +204,12 @@ export default function App() {
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
+      document.body.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
+      document.body.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
     }
   }, [isDarkMode]);
 
@@ -147,7 +230,7 @@ export default function App() {
           ...learnerState,
           current_concept: concept.concept_id
         };
-        setDoc(doc(db, 'users', user.uid), updatedState);
+        setDoc(doc(db, 'users', user.uid), updatedState).catch(error => handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`));
         setLearnerState(updatedState);
       }
     }
@@ -155,6 +238,7 @@ export default function App() {
     if (concept) {
       setCurrentConcept(concept);
       setView('learning');
+      setLearningStep('intro');
       // Reset session
       setFeedback(null);
       setAttemptCount(1);
@@ -162,13 +246,14 @@ export default function App() {
       setShowExplanation(false);
       setHasObserved(false);
       setObservationInput('');
+      setDiscoveryInput('');
       setIsRemedialMode(false);
     }
   };
 
-  const handleStartAssessment = () => {
+  const handleStartAssessment = (excludeId?: string) => {
     if (!currentConcept || !learnerState) return;
-    const question = selectNextQuestion(currentConcept, learnerState, isRemedialMode);
+    const question = selectNextQuestion(currentConcept, learnerState, isRemedialMode, excludeId);
     setCurrentQuestion(question);
     setUserResponse('');
     setFeedback(null);
@@ -190,7 +275,8 @@ export default function App() {
       is_correct: isCorrect,
       type: currentQuestion.type,
       kc: currentQuestion.kc,
-      attempt_number: attemptCount
+      attempt_number: attemptCount,
+      concept_id: currentConcept.concept_id
     });
 
     setFeedback({
@@ -213,7 +299,7 @@ export default function App() {
         error_type: errorType
       });
       
-      await setDoc(doc(db, 'users', user!.uid), newState);
+      await setDoc(doc(db, 'users', user!.uid), newState).catch(error => handleFirestoreError(error, OperationType.WRITE, `users/${user!.uid}`));
     } else {
       setAttemptCount(prev => prev + 1);
     }
@@ -224,19 +310,31 @@ export default function App() {
 
     switch (feedback.action) {
       case 'NEXT_QUESTION':
-        handleStartAssessment();
+        handleStartAssessment(currentQuestion?.question_id);
         break;
       case 'NEXT_CONCEPT':
         const allConcepts = domainModel.subtopics.flatMap(s => s.concepts);
-        const currentIndex = allConcepts.findIndex(c => c.concept_id === currentConcept?.concept_id);
-        const nextConcept = allConcepts[currentIndex + 1];
+        
+        // Find the concept with the lowest mastery that is NOT the current one (if possible)
+        // or just the lowest overall that isn't complete.
+        const incompleteConcepts = allConcepts.filter(c => (learnerState?.analytics.subtopic_metrics[c.concept_id]?.mastery || 0) < 0.8);
+        
+        let nextConcept = null;
+        if (incompleteConcepts.length > 0) {
+          // Select subtopic with lowest mastery (Section 4 Step 1)
+          nextConcept = incompleteConcepts.reduce((prev, curr) => {
+            const prevMastery = learnerState?.analytics.subtopic_metrics[prev.concept_id]?.mastery || 0;
+            const currMastery = learnerState?.analytics.subtopic_metrics[curr.concept_id]?.mastery || 0;
+            return prevMastery < currMastery ? prev : curr;
+          });
+        }
         
         if (nextConcept && learnerState) {
           const updatedState = {
             ...learnerState,
             current_concept: nextConcept.concept_id
           };
-          setDoc(doc(db, 'users', user!.uid), updatedState);
+          setDoc(doc(db, 'users', user!.uid), updatedState).catch(error => handleFirestoreError(error, OperationType.WRITE, `users/${user!.uid}`));
           setView('dashboard');
         } else {
           setView('dashboard');
@@ -265,6 +363,7 @@ export default function App() {
         break;
       case 'REMEDIAL':
         setView('learning');
+        setLearningStep('intro');
         setFeedback(null);
         setIsRemedialMode(true);
         break;
@@ -317,7 +416,8 @@ export default function App() {
     priorTestResults.forEach((isCorrect, index) => {
       if (isCorrect && index < mapping.length) {
         const { kc, weight } = mapping[index];
-        newState.kc_mastery[kc] = Math.min(1, (newState.kc_mastery[kc] || 0) + weight);
+        const state = newState.kc_states[kc as KC];
+        state.p_l = Math.min(0.95, state.p_l + weight);
       }
     });
 
@@ -329,7 +429,7 @@ export default function App() {
       newState.current_concept = 'odd_numbers';
     }
     
-    await setDoc(doc(db, 'users', user.uid), newState);
+    await setDoc(doc(db, 'users', user.uid), newState).catch(error => handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`));
     setLearnerState(newState);
     setView('dashboard');
   };
@@ -339,6 +439,36 @@ export default function App() {
     setPriorTestResults(newResults);
     setPriorTestIndex(prev => prev + 1);
     setUserResponse('');
+  };
+
+  const handleDevLogin = () => {
+    if (devPasswordInput === '041000') {
+      setIsDeveloperMode(true);
+      setShowDevLogin(false);
+      setDevPasswordInput('');
+      setView('admin_dashboard');
+      fetchUsers();
+    } else {
+      alert('Incorrect developer password');
+    }
+  };
+
+  const fetchUsers = async () => {
+    if (!user) return;
+    setAdminLoading(true);
+    try {
+      const { collection, getDocs } = await import('firebase/firestore');
+      const querySnapshot = await getDocs(collection(db, 'users'));
+      const users: LearnerState[] = [];
+      querySnapshot.forEach((doc) => {
+        users.push(doc.data() as LearnerState);
+      });
+      setAllUsersData(users);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, 'users');
+    } finally {
+      setAdminLoading(false);
+    }
   };
 
   const growthScore = learnerState ? Math.round((learnerState.performance.accuracy * 0.7 + Math.min(1, learnerState.interaction_history.length / 20) * 0.3) * 100) : 0;
@@ -511,6 +641,254 @@ export default function App() {
             </motion.div>
           )}
 
+          {view === 'admin_dashboard' && (
+            <motion.div 
+              key="admin_dashboard"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="space-y-8 pb-20"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-3xl font-black tracking-tight">Developer Dashboard</h2>
+                  <p className="text-gray-500 dark:text-zinc-500">Monitoring system adaptation and user mastery</p>
+                </div>
+                <button 
+                  onClick={() => setView('dashboard')}
+                  className="px-4 py-2 rounded-xl bg-gray-100 dark:bg-zinc-800 font-bold hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors"
+                >
+                  Back to App
+                </button>
+              </div>
+
+              {adminLoading ? (
+                <div className="flex items-center justify-center py-20">
+                  <RefreshCcw className="w-10 h-10 animate-spin text-blue-500" />
+                </div>
+              ) : (
+                <div className="space-y-8">
+                  {/* Aggregate Stats Section */}
+                  {aggregateStats && (
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                      <div className="p-8 rounded-[2.5rem] bg-blue-500 text-white shadow-xl shadow-blue-500/20 space-y-2">
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Total Learners</p>
+                        <p className="text-4xl font-black">{aggregateStats.totalLearners}</p>
+                      </div>
+                      <div className="p-8 rounded-[2.5rem] bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 shadow-sm space-y-2">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Avg Accuracy</p>
+                        <p className="text-4xl font-black text-green-500">{Math.round(aggregateStats.avgAccuracy * 100)}%</p>
+                      </div>
+                      <div className="p-8 rounded-[2.5rem] bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 shadow-sm space-y-2">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Total Interactions</p>
+                        <p className="text-4xl font-black">{aggregateStats.totalInteractions}</p>
+                      </div>
+                      <div className="p-8 rounded-[2.5rem] bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 shadow-sm space-y-2">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Avg Hints/User</p>
+                        <p className="text-4xl font-black text-orange-500">{aggregateStats.avgHints.toFixed(1)}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                  {/* User List */}
+                  <div className="lg:col-span-4 space-y-4">
+                    <h3 className="font-black text-lg uppercase tracking-widest text-gray-400">All Learners ({allUsersData.length})</h3>
+                    <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2">
+                      {allUsersData.map((u) => (
+                        <button
+                          key={u.learner_id}
+                          onClick={() => setSelectedUserStats(u)}
+                          className={`w-full p-4 rounded-2xl border-2 text-left transition-all ${
+                            selectedUserStats?.learner_id === u.learner_id 
+                              ? 'bg-blue-50 border-blue-500 dark:bg-blue-900/20' 
+                              : 'bg-white dark:bg-zinc-900 border-gray-100 dark:border-zinc-800 hover:border-blue-300'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-zinc-800 flex items-center justify-center font-bold text-blue-600">
+                              {u.learner_id.substring(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                              <p className="font-bold text-sm truncate max-w-[150px]">{u.learner_id}</p>
+                              <p className="text-xs text-gray-500">Accuracy: {Math.round(u.performance.accuracy * 100)}%</p>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Stats Detail */}
+                  <div className="lg:col-span-8">
+                    {selectedUserStats ? (
+                      <div className="space-y-8">
+                        <div className="bg-white dark:bg-zinc-900 p-8 rounded-[2.5rem] border border-gray-100 dark:border-zinc-800 shadow-sm space-y-8">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-2xl font-black">Learner Profile: <span className="text-blue-500">{selectedUserStats.learner_id}</span></h3>
+                            <div className="px-4 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 text-xs font-black uppercase tracking-widest">
+                              Active Streak: {selectedUserStats.streak}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="p-6 rounded-3xl bg-gray-50 dark:bg-zinc-800/50 space-y-2">
+                              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Total Interactions</p>
+                              <p className="text-3xl font-black">{selectedUserStats.interaction_history.length}</p>
+                            </div>
+                            <div className="p-6 rounded-3xl bg-gray-50 dark:bg-zinc-800/50 space-y-2">
+                              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Avg Time/Q</p>
+                              <p className="text-3xl font-black">{Math.round(selectedUserStats.behavior.avg_time_per_question)}s</p>
+                            </div>
+                            <div className="p-6 rounded-3xl bg-gray-50 dark:bg-zinc-800/50 space-y-2">
+                              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Hints Used</p>
+                              <p className="text-3xl font-black">{selectedUserStats.behavior.hints_used}</p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-6">
+                            <h4 className="font-black text-lg flex items-center gap-2">
+                              <BarChart2 className="w-5 h-5 text-purple-500" />
+                              Concept Mastery Levels
+                            </h4>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {Object.entries(selectedUserStats.concept_mastery).map(([id, val]) => {
+                                const mastery = val as number;
+                                return (
+                                  <div key={id} className="space-y-2">
+                                    <div className="flex justify-between text-xs font-bold">
+                                      <span className="capitalize">{id.replace(/_/g, ' ')}</span>
+                                      <span>{Math.round(mastery * 100)}%</span>
+                                    </div>
+                                    <div className="h-2 bg-gray-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                                      <div 
+                                        className={`h-full rounded-full ${mastery >= 0.8 ? 'bg-green-500' : mastery >= 0.5 ? 'bg-blue-500' : 'bg-orange-500'}`}
+                                        style={{ width: `${mastery * 100}%` }}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="space-y-6">
+                            <h4 className="font-black text-lg flex items-center gap-2">
+                              <BarChart2 className="w-5 h-5 text-purple-500" />
+                              Subtopic Analytics (Decision Engine Signals)
+                            </h4>
+                            <div className="grid grid-cols-1 gap-4">
+                              {Object.entries(selectedUserStats.analytics.subtopic_metrics).map(([id, m]) => {
+                                const metrics = m as any;
+                                return (
+                                  <div key={id} className="p-6 rounded-3xl bg-gray-50 dark:bg-zinc-800/50 border border-gray-100 dark:border-zinc-800 space-y-4">
+                                    <div className="flex justify-between items-center">
+                                      <h5 className="font-black text-sm uppercase tracking-widest text-blue-600">{id.replace(/_/g, ' ')}</h5>
+                                      <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${metrics.mastery >= 0.8 ? 'bg-green-100 text-green-600' : metrics.mastery >= 0.4 ? 'bg-blue-100 text-blue-600' : 'bg-orange-100 text-orange-600'}`}>
+                                        {metrics.mastery >= 0.8 ? 'Mastered' : metrics.mastery >= 0.4 ? 'Developing' : 'Beginning'}
+                                      </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                      <div className="space-y-1">
+                                        <p className="text-[10px] font-black text-gray-400 uppercase">Mastery</p>
+                                        <p className="text-lg font-black">{Math.round(metrics.mastery * 100)}%</p>
+                                      </div>
+                                      <div className="space-y-1">
+                                        <p className="text-[10px] font-black text-gray-400 uppercase">Efficiency</p>
+                                        <p className="text-lg font-black">{Math.round(metrics.efficiency * 100)}%</p>
+                                      </div>
+                                      <div className="space-y-1">
+                                        <p className="text-[10px] font-black text-gray-400 uppercase">Hint Dep.</p>
+                                        <p className="text-lg font-black">{Math.round(metrics.hint_dependency * 100)}%</p>
+                                      </div>
+                                      <div className="space-y-1">
+                                        <p className="text-[10px] font-black text-gray-400 uppercase">Error Rate</p>
+                                        <p className="text-lg font-black">{Math.round(metrics.error_rate * 100)}%</p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="space-y-6">
+                            <h4 className="font-black text-lg flex items-center gap-2">
+                              <Shapes className="w-5 h-5 text-indigo-500" />
+                              Knowledge Component Mastery (BKT)
+                            </h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                              {Object.entries(selectedUserStats.kc_states).map(([kc, s]) => {
+                                const state = s as KCState;
+                                return (
+                                  <div key={kc} className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-900/20 space-y-2">
+                                    <div className="flex justify-between text-xs font-bold">
+                                      <span>{kc}</span>
+                                      <span>{Math.round(state.p_l * 100)}%</span>
+                                    </div>
+                                    <div className="h-1.5 bg-gray-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                                      <div 
+                                        className="h-full bg-indigo-500 rounded-full"
+                                        style={{ width: `${state.p_l * 100}%` }}
+                                      />
+                                    </div>
+                                    <p className="text-[10px] text-gray-500 font-medium">Attempts: {state.attempts}</p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="space-y-6">
+                            <h4 className="font-black text-lg flex items-center gap-2">
+                              <AlertCircle className="w-5 h-5 text-red-500" />
+                              Error Profile (Adaptation Triggers)
+                            </h4>
+                            <div className="flex flex-wrap gap-3">
+                              {Object.entries(selectedUserStats.error_profile).map(([type, count]) => (
+                                <div key={type} className="px-4 py-2 rounded-2xl bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 flex items-center gap-3">
+                                  <span className="text-xs font-bold capitalize">{type.replace(/_/g, ' ')}</span>
+                                  <span className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-[10px] font-black">{count}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-6">
+                            <h4 className="font-black text-lg flex items-center gap-2">
+                              <RefreshCcw className="w-5 h-5 text-blue-500" />
+                              Recent Interactions
+                            </h4>
+                            <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
+                              {selectedUserStats.interaction_history.slice().reverse().map((i, idx) => (
+                                <div key={idx} className="p-4 rounded-2xl bg-gray-50 dark:bg-zinc-800/50 flex items-center justify-between">
+                                  <div className="space-y-1">
+                                    <p className="text-xs font-bold text-gray-500">Q: {i.question_id}</p>
+                                    <p className="text-sm font-medium">{i.response}</p>
+                                  </div>
+                                  <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${i.is_correct ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                                    {i.is_correct ? 'Correct' : 'Incorrect'}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="h-full flex flex-col items-center justify-center bg-white dark:bg-zinc-900 rounded-[2.5rem] border border-dashed border-gray-200 dark:border-zinc-800 p-20 text-center space-y-4">
+                        <div className="w-20 h-20 bg-gray-50 dark:bg-zinc-800 rounded-full flex items-center justify-center">
+                          <User className="w-10 h-10 text-gray-300" />
+                        </div>
+                        <h3 className="text-xl font-black text-gray-400">Select a learner to view detailed stats</h3>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        )}
+
           {view === 'dashboard' && (
             <motion.div 
               key="dashboard"
@@ -587,7 +965,7 @@ export default function App() {
                         Your Learning Path
                       </h3>
                       <p className="text-sm font-bold text-gray-400 pl-13">
-                        {domainModel.subtopics.flatMap(s => s.concepts).filter(c => (learnerState?.concept_mastery[c.concept_id] || 0) >= 0.8).length} of {domainModel.subtopics.flatMap(s => s.concepts).length} concepts mastered
+                        {domainModel.subtopics.flatMap(s => s.concepts).filter(c => (learnerState?.concept_mastery[c.concept_id] || 0) >= BKT_PARAMS.MASTERY_THRESHOLD).length} of {domainModel.subtopics.flatMap(s => s.concepts).length} concepts mastered
                       </p>
                     </div>
                     <div className="flex items-center gap-2 text-sm font-bold text-gray-400">
@@ -600,7 +978,7 @@ export default function App() {
                   <div className="w-full h-2 bg-gray-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                     <motion.div 
                       initial={{ width: 0 }}
-                      animate={{ width: `${(domainModel.subtopics.flatMap(s => s.concepts).filter(c => (learnerState?.concept_mastery[c.concept_id] || 0) >= 0.8).length / domainModel.subtopics.flatMap(s => s.concepts).length) * 100}%` }}
+                      animate={{ width: `${(domainModel.subtopics.flatMap(s => s.concepts).filter(c => (learnerState?.concept_mastery[c.concept_id] || 0) >= BKT_PARAMS.MASTERY_THRESHOLD).length / domainModel.subtopics.flatMap(s => s.concepts).length) * 100}%` }}
                       className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"
                     />
                   </div>
@@ -627,7 +1005,7 @@ export default function App() {
                         <div className="space-y-8">
                           {subtopic.concepts.map((concept) => {
                             const mastery = learnerState?.concept_mastery[concept.concept_id] || 0;
-                            const isCompleted = mastery >= 0.8;
+                            const isCompleted = mastery >= BKT_PARAMS.MASTERY_THRESHOLD;
                             const isCurrent = learnerState?.current_concept === concept.concept_id;
                             const isLocked = !isCompleted && !isCurrent;
                             
@@ -818,92 +1196,160 @@ export default function App() {
                 </button>
                 <div className="flex items-center gap-3">
                   <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-                  <span className="text-sm font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest">Learning Mode</span>
+                  <span className="text-sm font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest">Discovery Mode</span>
                 </div>
               </div>
 
               <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-xl border border-gray-100 dark:border-zinc-800 overflow-hidden">
                 <div className="p-8 sm:p-12 space-y-8">
-                  <div className="space-y-4">
-                    <h2 className="text-4xl font-black text-gray-900 dark:text-white leading-tight">{currentConcept.concept_name}</h2>
-                    <div className="h-1.5 w-24 bg-blue-500 rounded-full" />
-                  </div>
-
-                  <div className="prose dark:prose-invert max-w-none">
-                    <p className="text-xl text-gray-600 dark:text-zinc-300 leading-relaxed">
-                      {currentConcept.learning_material}
-                    </p>
-                  </div>
-
-                  <div className="bg-gray-50 dark:bg-zinc-800/50 rounded-2xl p-6 border border-gray-100 dark:border-zinc-800">
-                    <h4 className="font-bold text-sm text-gray-400 uppercase tracking-widest mb-4">The Rule</h4>
-                    <code className="text-2xl font-mono text-blue-600 dark:text-blue-400">{currentConcept.rule}</code>
-                  </div>
-
-                  <div className="space-y-4">
-                    <h4 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Examples</h4>
-                    <div className="grid grid-cols-1 gap-4">
-                      {currentConcept.examples.map((ex, i) => (
-                        <div key={i} className="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-xl border border-blue-100 dark:border-blue-900/30 text-lg font-medium">
-                          {ex}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Step 3.2 — Observation Prompt (MANDATORY) */}
-                  <div className="bg-orange-50 dark:bg-orange-900/10 p-8 rounded-3xl border-2 border-dashed border-orange-200 dark:border-orange-900/30 space-y-6">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white">
-                        <HelpCircle className="w-6 h-6" />
+                  {/* Step 1: Concept Introduction */}
+                  {learningStep === 'intro' && (
+                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
+                      <div className="space-y-4">
+                        <h2 className="text-4xl font-black text-gray-900 dark:text-white leading-tight">{currentConcept.concept_name}</h2>
+                        <div className="h-1.5 w-24 bg-blue-500 rounded-full" />
                       </div>
-                      <h4 className="text-xl font-black text-orange-700 dark:text-orange-400">Time to Observe!</h4>
-                    </div>
-                    
-                    <div className="space-y-4">
-                      <p className="text-lg font-bold text-orange-800 dark:text-orange-300">
-                        Take a close look at the examples above. 
-                        <span className="block mt-2 font-black">What do you notice? How is the pattern changing?</span>
-                      </p>
-                      <textarea 
-                        value={observationInput}
-                        onChange={(e) => setObservationInput(e.target.value)}
-                        placeholder="Share your thoughts... (e.g., 'The numbers go up by 2 each time')"
-                        className="w-full p-4 rounded-2xl border-2 border-orange-100 dark:border-orange-900/20 bg-white dark:bg-zinc-800 focus:border-orange-500 outline-none transition-all min-h-[100px]"
-                      />
-                      {observationInput.length > 0 && observationInput.length < 10 && (
-                        <p className="text-amber-600 dark:text-amber-400 text-sm flex items-center gap-2 font-bold animate-pulse">
-                          <Info className="w-4 h-4" />
-                          Can you tell me a bit more? What exactly do you see happening between the numbers?
+
+                      <div className="prose dark:prose-invert max-w-none space-y-6">
+                        {currentConcept.image_url && (
+                          <div className="w-full h-64 rounded-3xl overflow-hidden shadow-lg border border-gray-100 dark:border-zinc-800">
+                            <img 
+                              src={currentConcept.image_url} 
+                              alt={currentConcept.concept_name} 
+                              className="w-full h-full object-cover"
+                              referrerPolicy="no-referrer"
+                            />
+                          </div>
+                        )}
+                        <p className="text-xl text-gray-600 dark:text-zinc-300 leading-relaxed">
+                          {currentConcept.learning_material}
                         </p>
-                      )}
-                      <div className="flex flex-col sm:flex-row gap-4">
+                      </div>
+                      <button 
+                        onClick={() => setLearningStep('observation')}
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-5 rounded-2xl transition-all flex items-center justify-center gap-3 shadow-xl text-lg"
+                      >
+                        Start Observing <ChevronRight className="w-6 h-6" />
+                      </button>
+                    </motion.div>
+                  )}
+
+                  {/* Step 2: Observation Prompt */}
+                  {learningStep === 'observation' && (
+                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
+                      <div className="space-y-2">
+                        <h3 className="text-2xl font-black">Observe the Pattern</h3>
+                        <p className="text-gray-500">Look at these examples carefully. What do you see?</p>
+                      </div>
+                      <div className="grid grid-cols-1 gap-4">
+                        {currentConcept.examples.map((ex, i) => (
+                          <div key={i} className="bg-blue-50 dark:bg-blue-900/10 p-6 rounded-2xl border border-blue-100 dark:border-blue-900/30 text-xl font-mono text-center">
+                            {ex}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="bg-orange-50 dark:bg-orange-900/10 p-8 rounded-3xl border-2 border-dashed border-orange-200 dark:border-orange-900/30 space-y-6">
+                        <p className="text-lg font-bold text-orange-800 dark:text-orange-300">
+                          What happens between the numbers? How is the sequence growing?
+                        </p>
+                        {currentConcept.observation_options ? (
+                          <div className="grid grid-cols-1 gap-3">
+                            {currentConcept.observation_options.map((opt, i) => (
+                              <button
+                                key={i}
+                                onClick={() => {
+                                  setObservationInput(prev => 
+                                    prev.includes(opt) 
+                                      ? prev.filter(o => o !== opt) 
+                                      : [...prev, opt]
+                                  );
+                                }}
+                                className={`p-4 rounded-2xl border-2 text-left transition-all font-medium ${
+                                  observationInput.includes(opt) 
+                                    ? 'border-orange-500 bg-white dark:bg-zinc-800 text-orange-700 dark:text-orange-300' 
+                                    : 'border-orange-100 dark:border-orange-900/20 bg-white/50 dark:bg-zinc-800/50 hover:border-orange-300'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                                    observationInput.includes(opt) ? 'bg-orange-500 border-orange-500' : 'border-gray-300 dark:border-zinc-700'
+                                  }`}>
+                                    {observationInput.includes(opt) && <CheckCircle className="w-3 h-3 text-white" />}
+                                  </div>
+                                  {opt}
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <textarea 
+                            value={observationInput.join(', ')}
+                            onChange={(e) => setObservationInput(e.target.value.split(', '))}
+                            placeholder="I notice that..."
+                            className="w-full p-4 rounded-2xl border-2 border-orange-100 dark:border-orange-900/20 bg-white dark:bg-zinc-800 focus:border-orange-500 outline-none transition-all min-h-[100px]"
+                          />
+                        )}
                         <button 
-                          onClick={() => setObservationInput("I notice that each number in the sequence is " + (currentConcept.concept_id === 'counting_numbers' ? 'increasing by 1.' : 'changing in a specific way.'))}
-                          className="text-sm font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1"
+                          onClick={() => setLearningStep('discovery')}
+                          disabled={observationInput.length === 0}
+                          className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 dark:disabled:bg-zinc-800 text-white font-black py-4 rounded-2xl transition-all shadow-lg shadow-orange-500/20"
                         >
-                          <HelpCircle className="w-4 h-4" /> Need a hint to start?
-                        </button>
-                        <button 
-                          onClick={() => setHasObserved(true)}
-                          disabled={observationInput.trim().length < 10}
-                          className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 dark:disabled:bg-zinc-800 text-white font-black py-4 rounded-2xl transition-all shadow-lg shadow-orange-500/20"
-                        >
-                          I've made my observation!
+                          I've made my observation
                         </button>
                       </div>
-                    </div>
-                  </div>
-                </div>
+                    </motion.div>
+                  )}
 
-                <div className="bg-gray-50 dark:bg-zinc-800/80 p-6 flex justify-end">
-                  <button 
-                    onClick={handleStartAssessment}
-                    disabled={!hasObserved}
-                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-zinc-700 text-white font-bold py-3 px-8 rounded-2xl transition-all shadow-lg shadow-blue-500/20"
-                  >
-                    Start Practice <ArrowRight className="w-5 h-5" />
-                  </button>
+                  {/* Step 3: Rule Discovery */}
+                  {learningStep === 'discovery' && (
+                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
+                      <div className="space-y-2">
+                        <h3 className="text-2xl font-black">Discover the Rule</h3>
+                        <p className="text-gray-500">Based on your observation, can you guess the rule for this pattern?</p>
+                      </div>
+                      <div className="bg-gray-50 dark:bg-zinc-800/50 p-6 rounded-2xl border border-gray-100 dark:border-zinc-800">
+                        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Your Observation</p>
+                        <p className="italic text-gray-600 dark:text-zinc-400">"{observationInput.join('; ')}"</p>
+                      </div>
+                      <div className="space-y-4">
+                        <p className="text-lg font-bold">What is the secret rule?</p>
+                        <div className="flex gap-2">
+                          <input 
+                            type="text"
+                            value={discoveryInput}
+                            onChange={(e) => setDiscoveryInput(e.target.value)}
+                            placeholder="The rule is..."
+                            className="flex-1 p-4 rounded-2xl border-2 border-blue-100 dark:border-blue-900/20 bg-white dark:bg-zinc-800 focus:border-blue-500 outline-none transition-all"
+                          />
+                          <button 
+                            onClick={() => setDiscoveryInput(currentConcept.rule)}
+                            className="px-4 py-2 text-xs font-bold text-blue-500 hover:underline"
+                          >
+                            Reveal Rule
+                          </button>
+                        </div>
+                        
+                        {discoveryInput.toLowerCase().includes(currentConcept.rule.toLowerCase().split('=')[0].trim()) && (
+                          <motion.div 
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-2xl border border-blue-100 dark:border-blue-900/30"
+                          >
+                            <p className="text-sm font-bold text-blue-700 dark:text-blue-300 mb-2">Spot on! The Actual Rule:</p>
+                            <code className="text-2xl font-mono text-blue-600 dark:text-blue-400">{currentConcept.rule}</code>
+                          </motion.div>
+                        )}
+
+                        <button 
+                          onClick={() => handleStartAssessment()}
+                          disabled={discoveryInput.trim().length < 5}
+                          className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-zinc-800 text-white font-black py-4 rounded-2xl transition-all shadow-lg shadow-blue-500/20"
+                        >
+                          Start Practice Questions
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -1021,17 +1467,28 @@ export default function App() {
                 <div className="bg-gray-50 dark:bg-zinc-800/80 p-6 flex justify-between items-center">
                   {!feedback ? (
                     <>
-                      <button 
-                        onClick={() => setHintsUsed(prev => prev + 1)}
-                        disabled={hintsUsed >= currentQuestion.hints.length}
-                        className="text-sm font-bold text-gray-500 hover:text-blue-500 disabled:opacity-30 flex items-center gap-1"
-                      >
-                        <HelpCircle className="w-4 h-4" /> Need a hint?
-                      </button>
+                      <div className="flex flex-col gap-1">
+                        <button 
+                          onClick={() => setHintsUsed(prev => prev + 1)}
+                          disabled={attemptCount < 2 || hintsUsed >= currentQuestion.hints.length}
+                          className="text-sm font-bold text-gray-500 hover:text-blue-500 disabled:opacity-30 flex items-center gap-1"
+                        >
+                          <HelpCircle className="w-4 h-4" /> 
+                          {attemptCount < 2 ? 'Try once before hints' : hintsUsed >= currentQuestion.hints.length ? 'No more hints' : 'Need a hint?'}
+                        </button>
+                        {attemptCount >= 4 && !showExplanation && (
+                          <button 
+                            onClick={() => setShowExplanation(true)}
+                            className="text-xs font-bold text-purple-500 hover:underline flex items-center gap-1"
+                          >
+                            <BookOpen className="w-3 h-3" /> See Explanation
+                          </button>
+                        )}
+                      </div>
                       <button 
                         onClick={handleSubmitAnswer}
                         disabled={!userResponse}
-                        className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-zinc-700 text-white font-bold py-3 px-10 rounded-2xl transition-all shadow-lg shadow-blue-500/20"
+                        className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-zinc-700 text-white font-black py-3 px-10 rounded-2xl transition-all shadow-lg shadow-blue-500/20"
                       >
                         Check my work
                       </button>
@@ -1039,9 +1496,9 @@ export default function App() {
                   ) : (
                     <button 
                       onClick={handleNextAction}
-                      className="w-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold py-4 rounded-2xl hover:opacity-90 transition-all flex items-center justify-center gap-2"
+                      className="w-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-black py-4 rounded-2xl hover:opacity-90 transition-all flex items-center justify-center gap-2"
                     >
-                      {feedback.action === 'RETRY' ? 'Try Again' : feedback.action === 'NEXT_QUESTION' ? 'Next Question' : 'Continue'}
+                      {feedback.action === 'RETRY' ? 'Try Again' : feedback.action === 'NEXT_QUESTION' ? 'Next Question' : feedback.action === 'REMEDIAL' ? 'Back to Learning' : 'Continue'}
                       <ChevronRight className="w-5 h-5" />
                     </button>
                   )}
@@ -1154,6 +1611,63 @@ export default function App() {
       {/* Footer */}
       <footer className="max-w-7xl mx-auto p-8 text-center text-gray-400 dark:text-zinc-600 text-sm">
         <p>© 2026 PatternTutor Adaptive Tutoring System • Grade 6 Mathematics</p>
+      </footer>
+      {/* Developer Login Modal */}
+      <AnimatePresence>
+        {showDevLogin && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="bg-white dark:bg-zinc-900 rounded-[2rem] p-8 w-full max-w-md shadow-2xl border border-gray-100 dark:border-zinc-800 space-y-6"
+            >
+              <div className="text-center space-y-2">
+                <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Info className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                </div>
+                <h3 className="text-2xl font-black">Developer Access</h3>
+                <p className="text-gray-500 dark:text-zinc-500">Enter the developer password to access background stats.</p>
+              </div>
+
+              <div className="space-y-4">
+                <input 
+                  type="password"
+                  value={devPasswordInput}
+                  onChange={(e) => setDevPasswordInput(e.target.value)}
+                  placeholder="Enter password"
+                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-zinc-800 border-2 border-transparent focus:border-blue-500 outline-none transition-all font-mono text-center text-xl tracking-[0.5em]"
+                  onKeyDown={(e) => e.key === 'Enter' && handleDevLogin()}
+                />
+                <div className="flex gap-3">
+                  <button 
+                    onClick={() => setShowDevLogin(false)}
+                    className="flex-1 py-4 rounded-2xl bg-gray-100 dark:bg-zinc-800 font-bold hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    onClick={handleDevLogin}
+                    className="flex-1 py-4 rounded-2xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/20"
+                  >
+                    Login
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Footer / Developer Trigger */}
+      <footer className="max-w-7xl mx-auto p-8 text-center text-gray-400 dark:text-zinc-600">
+        <p className="text-xs font-bold uppercase tracking-widest">© 2026 PatternTutor Adaptive System</p>
+        <button 
+          onClick={() => setShowDevLogin(true)}
+          className="mt-4 text-[10px] font-black uppercase tracking-[0.2em] hover:text-blue-500 transition-colors"
+        >
+          Developer Access
+        </button>
       </footer>
     </div>
   );

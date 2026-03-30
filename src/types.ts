@@ -32,9 +32,11 @@ export interface Concept {
   concept_id: string;
   concept_name: string;
   learning_material: string;
+  image_url?: string;
   rule: string;
   examples: string[];
   questions: Question[];
+  observation_options?: string[];
 }
 
 export interface Subtopic {
@@ -67,11 +69,18 @@ export interface Interaction {
   error_type: ErrorType | null;
 }
 
+export interface KCState {
+  p_l: number;
+  attempts: number;
+  hint_count: number;
+  error_history: ErrorType[];
+}
+
 export interface LearnerState {
   learner_id: string;
   current_concept: string;
   concept_mastery: Record<string, number>;
-  kc_mastery: Record<KC, number>;
+  kc_states: Record<KC, KCState>;
   performance: {
     total_attempts: number;
     correct_answers: number;
@@ -81,6 +90,18 @@ export interface LearnerState {
     hints_used: number;
     avg_time_per_question: number;
     attempts_per_question: number;
+  };
+  // Derived Metrics (Section 2)
+  analytics: {
+    subtopic_metrics: Record<string, {
+      accuracy: number;
+      hint_dependency: number;
+      error_rate: number;
+      avg_time: number;
+      efficiency: number;
+      mastery: number;
+      attempts: number;
+    }>;
   };
   error_profile: Record<ErrorType, number>;
   interaction_history: Interaction[];

@@ -12,11 +12,14 @@ service cloud.firestore {
     //   - learner_id: string (required) - matches userId
     //   - current_concept: string (required)
     //   - concept_mastery: map (required)
-    //   - kc_mastery: map (required)
+    //   - kc_states: map (required)
     //   - performance: map (required)
     //   - behavior: map (required)
     //   - error_profile: map (required)
     //   - interaction_history: list (required)
+    //   - has_taken_prior_test: bool (required)
+    //   - streak: int (required)
+    //   - last_active_date: string or null (required)
     //
     // ===============================================================
 
@@ -31,16 +34,24 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    function isAdmin() {
+      return isAuthenticated() &&
+        ((request.auth.token.email in ["mrunmaymete@gmail.com", "mrunmaymete21@gmail.com"] && request.auth.token.email_verified == true) ||
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin'));
+    }
+
     function isValidLearnerState(data) {
-      return data.keys().hasAll(['learner_id', 'current_concept', 'concept_mastery', 'kc_mastery', 'performance', 'behavior', 'error_profile', 'interaction_history']) &&
-             data.learner_id is string &&
+      return data.learner_id is string &&
              data.current_concept is string &&
              data.concept_mastery is map &&
-             data.kc_mastery is map &&
+             data.kc_states is map &&
              data.performance is map &&
              data.behavior is map &&
              data.error_profile is map &&
-             data.interaction_history is list;
+             data.interaction_history is list &&
+             data.has_taken_prior_test is bool &&
+             data.streak is int;
     }
 
     // ===============================================================
@@ -48,10 +59,16 @@ service cloud.firestore {
     // ===============================================================
 
     match /users/{userId} {
-      allow read: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidLearnerState(request.resource.data) && request.resource.data.learner_id == request.auth.uid;
-      allow update: if isOwner(userId) && isValidLearnerState(request.resource.data) && request.resource.data.learner_id == resource.data.learner_id;
-      allow delete: if isOwner(userId);
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() && 
+                    isValidLearnerState(request.resource.data) && 
+                    request.resource.data.learner_id == userId &&
+                    ((isOwner(userId) && (!('role' in request.resource.data) || request.resource.data.role == 'user')) || isAdmin());
+      allow update: if isAuthenticated() && 
+                    isValidLearnerState(request.resource.data) && 
+                    request.resource.data.learner_id == resource.data.learner_id &&
+                    ((isOwner(userId) && (request.resource.data.get('role', resource.data.get('role', 'user')) == resource.data.get('role', 'user'))) || isAdmin());
+      allow delete: if isAdmin();
     }
   }
 }
